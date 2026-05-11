@@ -1,0 +1,350 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>La voix de l'eglise</title>
+  <meta name="description" content="LA VOIX DE L'EGLISE is a premium digital library. Register, pay, and unlock thousands of protected books with your personal 5-digit access token."/>
+  <link rel="shortcut icon" href="./books.jpg" type="image/x-icon">
+  <link rel="stylesheet" href="style.css"/>
+      <!-- Font Awesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <style>
+    /* â”€â”€ Features â”€â”€ */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+    }
+    .feature-card {
+      background: var(--navy-card);
+      border: 1px solid var(--navy-border);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      transition: border-color 0.3s, transform 0.2s;
+    }
+    .feature-card:hover { border-color: var(--gold); transform: translateY(-4px); }
+    .feature-icon { font-size: 2.2rem; margin-bottom: 1rem; }
+    .feature-icon img { width: 40px; height: 40px; object-fit: contain; border-radius: 8px; }
+    .feature-card h3 { font-family: 'Cinzel', serif; color: #FFD700; margin-bottom: 0.5rem; font-size: 1rem; }
+    .feature-card p  { color: #0000FF; font-size: 0.85rem; line-height: 1.6; }
+
+    /* â”€â”€ How It Works layout â”€â”€ */
+    .how-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+    .how-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+    .step-num {
+      flex-shrink: 0;
+      min-width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #FF0000, #CC0000);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      color: #FFD700;
+      font-size: 1.1rem;
+      box-shadow: 0 4px 12px rgba(255,0,0,0.35);
+    }
+    .step-content h4 {
+      font-family: 'Cinzel', serif;
+      color: #FFD700;
+      margin-bottom: 0.3rem;
+      font-size: 1rem;
+    }
+    .step-content p { color: #0000FF; font-size: 0.85rem; line-height: 1.6; }
+
+    /* â”€â”€ CTA Banner â”€â”€ */
+    .cta-banner {
+      background: linear-gradient(135deg, rgba(255,0,0,0.12), rgba(255,0,0,0.04));
+      border: 2px solid #FF0000;
+      border-radius: 20px;
+      padding: 3rem 2rem;
+      text-align: center;
+    }
+    .cta-banner h2 {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      color: #FFD700;
+      margin-bottom: 0.75rem;
+    }
+    .cta-banner p  { color: #0000FF; max-width: 440px; margin: 0 auto 1.75rem; font-size: 0.9rem; }
+    .cta-btn-wrap  { display: flex; justify-content: center; }
+
+    /* â”€â”€ Genre tags â”€â”€ */
+    .genre-tags-wrap { margin-top: 1.25rem; font-size: 0.78rem; color: #0000FF; }
+    .genre-tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 50px;
+      background: rgba(255,0,0,0.1);
+      border: 1px solid rgba(255,0,0,0.3);
+      color: #FFD700;
+      font-size: 0.75rem;
+      margin: 3px;
+    }
+
+    /* â”€â”€ Register / Sign-up buttons â”€â”€ */
+    .register-btn-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 2.5rem;
+    }
+    .register-btn-wrap .btn { min-width: 220px; text-align: center; }
+
+    /* â”€â”€ Responsive overrides for index-specific styles â”€â”€ */
+    @media (max-width: 1024px) {
+      .how-grid { gap: 2.5rem; }
+    }
+    @media (max-width: 768px) {
+      .how-grid {
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
+      }
+      .cta-banner { padding: 2rem 1.25rem; border-radius: 14px; }
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+      .register-btn-wrap .btn { width: 100%; min-width: unset; }
+    }
+    @media (max-width: 425px) {
+      .how-grid { gap: 2rem; }
+      .features-grid { grid-template-columns: 1fr; }
+      .how-step { gap: 1rem; }
+      .step-num { min-width: 38px; height: 38px; font-size: 0.95rem; }
+      .step-content h4 { font-size: 0.95rem; }
+      .step-content p  { font-size: 0.82rem; }
+      .cta-banner { padding: 1.75rem 1rem; }
+      .cta-banner h2 { font-size: 1.3rem; }
+      .register-btn-wrap .btn { padding: 0.8rem 1rem; font-size: 0.95rem; }
+    }
+    @media (max-width: 375px) {
+      .how-step { gap: 0.75rem; }
+      .step-num { min-width: 34px; height: 34px; font-size: 0.85rem; }
+      .step-content h4 { font-size: 0.88rem; }
+      .step-content p  { font-size: 0.8rem; }
+      .cta-banner h2 { font-size: 1.15rem; }
+      .cta-banner p  { font-size: 0.82rem; }
+    }
+    @media (max-width: 320px) {
+      .step-num { min-width: 30px; height: 30px; font-size: 0.78rem; }
+      .step-content h4 { font-size: 0.82rem; }
+      .step-content p  { font-size: 0.76rem; }
+      .cta-banner { padding: 1.25rem 0.75rem; }
+      .cta-banner h2 { font-size: 1rem; }
+      .register-btn-wrap .btn { font-size: 0.85rem; padding: 0.7rem 0.75rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a class="nav-logo" href="index.html">
+      <img src="./books.jpg" alt="Logo" style="width: 32px; height: 32px; object-fit: cover; border-radius: 6px;">
+      <span class="nav-logo-text">La voix de l'eglise</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#books">Books</a></li>
+      <li><a href="#how">How it Works</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="admin-login.html" class="btn btn-outline" style="border-color:#FF0000;color:#FF0000;">Admin</a>
+      <a href="login.html" class="btn btn-outline">Sign In</a>
+      <a href="register.html" class="btn btn-gold">Get Started</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-badge"> &nbsp;Premium Church Publication</div>
+      <h1>Read Without Limits.<br/>Protected Always.</h1>
+      <p>Access thousands of premium books with world-class DRM protection. Register, pay once, receive your exclusive 5-digit access token.</p>
+      <div class="hero-cta">
+        <a href="register.html" class="btn btn-gold btn-lg">Start Reading Now</a>
+        <a href="#books" class="btn btn-outline btn-lg">Browse Books</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item"><div class="stat-num">2,400+</div><div class="stat-lbl">Books</div></div>
+        <div class="stat-item"><div class="stat-num">18K+</div><div class="stat-lbl">Readers</div></div>
+        <div class="stat-item"><div class="stat-num">100%</div><div class="stat-lbl">Protected</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="section" id="features">
+    <div class="section-header">
+      <h2>Why Choose LA VOIX DE L'EGLISE?</h2>
+      <div class="divider"></div>
+      <p>Premium features designed for serious readers who value security and quality.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon"><img src="./security.jpg"></div>
+        <h3>Secure Token Access</h3>
+        <p>After payment, receive a unique 5-digit token that unlocks your full library â€” no token, no access.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><img src="./protection.jpg"></div>
+        <h3>DRM Protection</h3>
+        <p>Advanced content protection prevents downloading, screenshotting, copying, or sharing of any book content.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><img src="./credit card.jpg"></div>
+        <h3>Simple Payment</h3>
+        <p>One-time or monthly plans. Secure card payment with instant token delivery to your account.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><img src="./calendar.jpg"></div>
+        <h3>New Releases Daily</h3>
+        <p>Every book shows its publication date. Stay updated with the latest titles added to our collection.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><img src="./moon.jpg"></div>
+        <h3>Beautiful Reader</h3>
+        <p>Premium dark-mode reader with smooth page turns, adjustable text, and comfortable night reading.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><img src="./earth.jpg"></div>
+        <h3>All Genres</h3>
+        <p>Fantasy, Science, History, Romance, Business, Mystery and more â€” all in one place.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOOKS PREVIEW -->
+  <section id="books" style="background: var(--navy-mid); padding: 4rem 0;">
+    <div class="section" style="padding-top:0;padding-bottom:0">
+      <div class="section-header">
+        <h2>Featured Books</h2>
+        <div class="divider"></div>
+        <p>Discover our most-loved titles. Register to unlock full access.</p>
+      </div>
+      <div class="genres" id="genre-filter">
+        <span class="genre-chip active" onclick="filterGenre(this,'all')">All</span>
+        <span class="genre-chip" onclick="filterGenre(this,'Fantasy')">Fantasy</span>
+        <span class="genre-chip" onclick="filterGenre(this,'Science')">Science</span>
+        <span class="genre-chip" onclick="filterGenre(this,'History')">History</span>
+        <span class="genre-chip" onclick="filterGenre(this,'Romance')">Romance</span>
+        <span class="genre-chip" onclick="filterGenre(this,'Business')">Business</span>
+        <span class="genre-chip" onclick="filterGenre(this,'Sci-Fi')">Sci-Fi</span>
+      </div>
+      <div class="books-grid" id="books-grid"></div>
+      <div class="register-btn-wrap">
+        <a href="register.html" class="btn btn-gold btn-lg" id="books-register-btn">Register to Read Full Books</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section" id="how">
+    <div class="how-grid">
+
+      <!-- Steps column -->
+      <div>
+        <div class="section-header" style="text-align:left;margin-bottom:2rem">
+          <h2>How It Works</h2>
+          <div class="divider" style="margin:1rem 0"></div>
+          <p style="color:#0000FF;font-size:0.9rem">Four simple steps to unlock your full library access.</p>
+        </div>
+        <div class="how-step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h4>Create Your Account</h4>
+            <p>Sign up with your name, email, and a secure password. Takes less than a minute.</p>
+          </div>
+        </div>
+        <div class="how-step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h4>Choose a Plan &amp; Pay</h4>
+            <p>Select Monthly or Annual access. Pay securely with MTN, Orange Money, or Bank Transfer.</p>
+          </div>
+        </div>
+        <div class="how-step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h4>Receive Your Token</h4>
+            <p>A unique 5-digit access token is generated for your account after successful payment.</p>
+          </div>
+        </div>
+        <div class="how-step">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <h4>Enter Token &amp; Read</h4>
+            <p>Enter your token to unlock the full library. Browse, read, and enjoy protected content.</p>
+          </div>
+        </div>
+        <!-- Sign-up button under steps on mobile -->
+        <div class="register-btn-wrap" style="justify-content:flex-start;margin-top:1.5rem">
+          <a href="register.html" class="btn btn-gold btn-lg" id="how-register-btn">Sign Up Free &rarr;</a>
+        </div>
+      </div>
+
+      <!-- CTA banner column -->
+      <div>
+        <div class="cta-banner">
+          <div style="font-size:3.5rem;margin-bottom:1rem">LA VOIX DE L'EGLISE</div>
+          <h2>Ready to Start Reading?</h2>
+          <p>Join 18,000+ readers who trust La Voix de l'Eglise for premium, protected digital books.</p>
+          <div class="cta-btn-wrap">
+            <a href="register.html" class="btn btn-gold btn-lg" id="cta-register-btn">Create Free Account</a>
+          </div>
+          <div class="genre-tags-wrap">
+            Available genres:
+            <span class="genre-tag">Fantasy</span>
+            <span class="genre-tag">Science</span>
+            <span class="genre-tag">History</span>
+            <span class="genre-tag">Romance</span>
+            <span class="genre-tag">Business</span>
+            <span class="genre-tag">Mystery</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">LA VOIX DE L'EGLISE</div>
+    <p>Â© 2026 LA VOIX DE L'EGLISE. All content is protected by DRM technology.</p>
+    <p style="margin-top:0.5rem">Unauthorized reproduction or sharing is strictly prohibited.</p>
+  </footer>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="app.js"></script>
+  <script>
+    // Render books grid on landing page (all locked)
+    function renderPublicBooks(filter = 'all') {
+      const grid = document.getElementById('books-grid');
+      const filtered = filter === 'all' ? BOOKS : BOOKS.filter(b => b.genre === filter);
+      grid.innerHTML = filtered.map(b => renderBookCard(b, true)).join('');
+    }
+
+    function filterGenre(el, genre) {
+      document.querySelectorAll('.genre-chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      renderPublicBooks(genre);
+    }
+
+    function openBook(id) {
+      window.location.href = 'register.html';
+    }
+
+    renderPublicBooks();
+  </script>
+</body>
+</html>

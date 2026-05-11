@@ -1,0 +1,147 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>La voix de l'eglise</title>
+  <meta name="description" content="Create your LA VOIX DE L'EGLISE account and get access to thousands of premium protected books."/>
+    <link rel="shortcut icon" href="./books.jpg" type="image/x-icon">
+  <link rel="stylesheet" href="style.css"/>
+      <!-- Font Awesome CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+</head>
+<body>
+  <nav class="navbar">
+    <a class="nav-logo" href="index.html">
+      <img src="./books.jpg" alt="Logo" style="width: 32px; height: 32px; object-fit: cover; border-radius: 6px;">
+      <span class="nav-logo-text">La voix de l'eglise</span>
+    </a>
+    <div class="nav-actions">
+      <a href="login.html" class="btn btn-outline">Already have an account?</a>
+    </div>
+  </nav>
+
+  <div class="auth-page" style="padding-top:90px">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <img src="./books.jpg" alt="Logo" style="width: 48px; height: 48px; object-fit: cover; border-radius: 8px;">
+        <h1 style="margin-top: 10px;">LA VOIX DE L'EGLISE</h1>
+        <p>Premium Digital Library</p>
+      </div>
+      <div class="auth-title">Create Your Account</div>
+      <div class="auth-sub">Join 18,000+ readers — free to register, pay to unlock.</div>
+
+      <div id="alert-box"></div>
+
+      <form id="register-form" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="firstName">First Name</label>
+            <input class="form-control" type="text" id="firstName" placeholder="John" required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="lastName">Last Name</label>
+            <input class="form-control" type="text" id="lastName" placeholder="Doe" required/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address</label>
+          <input class="form-control" type="email" id="email" placeholder="john@email.com" required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="phone">Phone Number</label>
+          <input class="form-control" type="tel" id="phone" placeholder="+1 234 567 8900" required/>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <div class="input-icon-wrap">
+            <input class="form-control" type="password" id="password" placeholder="Min 8 chars, 1 number" required/>
+            <button type="button" class="input-toggle" id="toggle-pw" onclick="togglePassword('password','toggle-pw')">👁️</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="confirmPassword">Confirm Password</label>
+          <input class="form-control" type="password" id="confirmPassword" placeholder="Repeat password" required/>
+        </div>
+        <div class="form-group" style="display:flex;align-items:flex-start;gap:10px">
+          <input type="checkbox" id="terms" style="margin-top:3px;accent-color:var(--gold)"/>
+          <label for="terms" style="font-size:0.82rem;color:var(--text-muted);cursor:pointer">
+            I agree to the <a href="#" style="color:var(--gold)">Terms of Service</a> and <a href="#" style="color:var(--gold)">Privacy Policy</a>
+          </label>
+        </div>
+        <button type="submit" class="btn btn-gold btn-full btn-lg" id="submit-btn">
+          <span id="btn-text">Create Account →</span>
+          <span id="btn-spinner" class="spinner hidden"></span>
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        Already have an account? <a href="login.html">Sign in here</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+  <script src="app.js"></script>
+  <script>
+    redirectIfLoggedIn();
+
+    function togglePassword(fieldId, btnId) {
+      const f = document.getElementById(fieldId);
+      const b = document.getElementById(btnId);
+      if (f.type === 'password') { f.type = 'text'; b.textContent = '🙈'; }
+      else { f.type = 'password'; b.textContent = '👁️'; }
+    }
+
+    function showAlert(msg, type = 'error') {
+      const box = document.getElementById('alert-box');
+      box.innerHTML = `<div class="alert alert-${type}"><span>${type === 'error' ? '❌' : '✅'}</span>${msg}</div>`;
+    }
+
+    document.getElementById('register-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const firstName = document.getElementById('firstName').value.trim();
+      const lastName  = document.getElementById('lastName').value.trim();
+      const email     = document.getElementById('email').value.trim().toLowerCase();
+      const phone     = document.getElementById('phone').value.trim();
+      const password  = document.getElementById('password').value;
+      const confirm   = document.getElementById('confirmPassword').value;
+      const terms     = document.getElementById('terms').checked;
+
+      if (!firstName || !lastName) return showAlert('Please enter your full name.');
+      if (!email || !email.includes('@')) return showAlert('Please enter a valid email address.');
+      if (!phone) return showAlert('Please enter your phone number.');
+      if (password.length < 8) return showAlert('Password must be at least 8 characters.');
+      if (!/\d/.test(password)) return showAlert('Password must include at least one number.');
+      if (password !== confirm) return showAlert('Passwords do not match.');
+      if (!terms) return showAlert('You must agree to the Terms of Service.');
+
+      const users = DB.users();
+      if (users.find(u => u.email === email)) return showAlert('An account with this email already exists.');
+
+      // Show spinner
+      document.getElementById('btn-text').classList.add('hidden');
+      document.getElementById('btn-spinner').classList.remove('hidden');
+
+      setTimeout(() => {
+        const newUser = {
+          id: Date.now(),
+          fullName: `${firstName} ${lastName}`,
+          firstName, lastName, email, phone,
+          password,
+          plan: null, token: null, tokenVerified: false,
+          paymentDone: false, purchasedBooks: [],
+          joinDate: new Date().toISOString()
+        };
+        users.push(newUser);
+        DB.saveUsers(users);
+        DB.set('current_user', newUser);
+        showToast('Account created! Proceeding to payment...', 'success');
+        setTimeout(() => { window.location.href = 'payment.html'; }, 1200);
+      }, 1000);
+    });
+  </script>
+</body>
+</html>

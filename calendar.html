@@ -1,0 +1,373 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>La voix de l'eglise</title>
+  <meta name="description" content="Browse LA VOIX DE L'EGLISE books by publication date using the interactive calendar."/>
+    <link rel="shortcut icon" href="./books.jpg" type="image/x-icon">
+  <link rel="stylesheet" href="style.css"/>
+      <!-- Font Awesome CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <style>
+    .cal-page{padding:80px 0 3rem;min-height:100vh;background:var(--navy)}
+    .cal-container{max-width:1100px;margin:0 auto;padding:0 1.5rem}
+
+    /* ── CALENDAR ── */
+    .cal-wrap{background:var(--navy-card);border:1px solid var(--navy-border);border-radius:20px;overflow:hidden;margin-bottom:2rem}
+    .cal-nav{display:flex;align-items:center;justify-content:space-between;padding:1.25rem 1.5rem;background:rgba(0,0,2556);border-bottom:1px solid var(--navy-border)}
+    .cal-nav h2{font-family:'Cinzel',serif;font-size:1.2rem;color:var(--gold)}
+    .cal-nav-btns{display:flex;gap:.5rem}
+    .cal-btn{background:none;border:1.5px solid var(--navy-border);color:var(--text-muted);border-radius:8px;padding:.4rem .9rem;cursor:pointer;font-size:1rem;transition:all .2s}
+    .cal-btn:hover{border-color:var(--gold);color:var(--gold)}
+    .cal-btn.today-btn{font-size:.78rem;font-weight:700;padding:.4rem .85rem;letter-spacing:.5px}
+
+    .cal-days-header{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;background:rgba(10,13,26,.4)}
+    .cal-day-name{padding:.6rem;font-size:.7rem;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);font-weight:600}
+    .cal-day-name:first-child,.cal-day-name:last-child{color:rgba(0,0,255,.5)}
+
+    .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--navy-border)}
+    .cal-cell{background:var(--navy-card);min-height:90px;padding:.5rem;position:relative;cursor:pointer;transition:background .15s}
+    .cal-cell:hover{background:rgba(0,0,255,.05)}
+    .cal-cell.empty{background:rgba(10,13,26,.3);cursor:default}
+    .cal-cell.today{background:rgba(0,0,255,.07)}
+    .cal-cell.today .cell-num{background:var(--gold);color:#0a0d1a;font-weight:700}
+    .cal-cell.has-books{border-left:3px solid var(--gold)}
+    .cal-cell.selected{background:rgba(0,0,255,.12);border-left:3px solid var(--gold)}
+
+    .cell-num{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.82rem;color:var(--text-muted);margin-bottom:.3rem}
+    .cell-num.weekend{color:rgba(0,0,255,.6)}
+
+    .cell-books{display:flex;flex-direction:column;gap:2px}
+    .cell-book-dot{background:rgba(0,0,255,.15);border:1px solid rgba(0,0,255,.3);border-radius:3px;padding:1px 4px;font-size:.62rem;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+    /* ── SELECTED DAY PANEL ── */
+    .day-panel{background:var(--navy-card);border:1px solid var(--navy-border);border-radius:20px;padding:1.75rem}
+    .day-panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:.75rem}
+    .day-panel-title{font-family:'Cinzel',serif;font-size:1.1rem;color:var(--gold)}
+    .day-panel-sub{color:var(--text-muted);font-size:.85rem}
+    .day-books-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1.25rem}
+
+    .no-day-books{text-align:center;padding:3rem;color:var(--text-muted)}
+    .no-day-books span{font-size:3rem;display:block;margin-bottom:.75rem}
+
+    /* Legend */
+    .cal-legend{display:flex;gap:1.5rem;align-items:center;padding:.75rem 1.5rem;border-top:1px solid var(--navy-border);font-size:.76rem;color:var(--text-muted);flex-wrap:wrap}
+    .legend-item{display:flex;align-items:center;gap:.4rem}
+    .legend-dot{width:12px;height:12px;border-radius:3px}
+
+    /* Search bar above calendar */
+    .cal-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:1rem}
+    .cal-toolbar h1{font-family:'Cinzel',serif;font-size:1.5rem;color:var(--gold)}
+    .cal-search-wrap{position:relative}
+    .cal-search{padding:.65rem 1rem .65rem 2.3rem;background:var(--navy-card);border:1.5px solid var(--navy-border);border-radius:10px;color:var(--text-primary);font-size:.9rem;outline:none;width:260px}
+    .cal-search:focus{border-color:var(--gold)}
+    .cal-search-icon{position:absolute;left:.8rem;top:50%;transform:translateY(-50%);color:var(--text-muted)}
+
+    /* Search results */
+    .search-results-panel{background:var(--navy-card);border:1px solid var(--navy-border);border-radius:14px;padding:1.5rem;margin-bottom:2rem}
+    .search-results-panel h3{font-family:'Cinzel',serif;color:var(--gold);margin-bottom:1rem;font-size:.95rem}
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <a class="nav-logo" href="dashboard.html">
+      <img src="./books.jpg" alt="Logo" style="width: 32px; height: 32px; object-fit: cover; border-radius: 6px;">
+      <span class="nav-logo-text">la voix de l'eglise</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="dashboard.html">Library</a></li>
+      <li><a href="calendar.html" style="color:var(--gold)">📅 Calendar</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="dashboard.html" class="btn btn-outline">← Back</a>
+    </div>
+  </nav>
+
+  <div class="cal-page">
+    <div class="cal-container">
+
+      <!-- Toolbar -->
+      <div class="cal-toolbar">
+        <div>
+          <h1>Publication Calendar</h1>
+          <p style="color:var(--text-muted);font-size:.85rem;margin-top:.25rem">Click any date to discover books published that day</p>
+        </div>
+        <div class="cal-search-wrap">
+          <span class="cal-search-icon">🔍</span>
+          <input class="cal-search" type="text" id="cal-search" placeholder="Optional: Search books..." oninput="searchCalendar()"/>
+        </div>
+      </div>
+
+      <!-- Search Results -->
+      <div id="search-results-section" class="search-results-panel hidden">
+        <h3>Search Results</h3>
+        <div class="books-grid" id="search-results-grid"></div>
+      </div>
+
+      <!-- Calendar -->
+      <div class="cal-wrap">
+        <div class="cal-nav">
+          <div class="cal-nav-btns">
+            <button class="cal-btn" onclick="changeMonth(-1)">◀</button>
+            <button class="cal-btn today-btn" onclick="goToToday()">Today</button>
+            <button class="cal-btn" onclick="changeMonth(1)">▶</button>
+          </div>
+          <h2 id="cal-month-label">—</h2>
+          <div style="display:flex;gap:.5rem">
+            <select id="cal-month-sel" class="form-control" style="padding:.35rem .6rem;font-size:.8rem;width:auto" onchange="jumpToMonth()">
+              <option value="0">January</option><option value="1">February</option><option value="2">March</option>
+              <option value="3">April</option><option value="4">May</option><option value="5">June</option>
+              <option value="6">July</option><option value="7">August</option><option value="8">September</option>
+              <option value="9">October</option><option value="10">November</option><option value="11">December</option>
+            </select>
+            <select id="cal-year-sel" class="form-control" style="padding:.35rem .6rem;font-size:.8rem;width:auto" onchange="jumpToMonth()">
+            </select>
+          </div>
+        </div>
+
+        <div class="cal-days-header">
+          <div class="cal-day-name">Sun</div>
+          <div class="cal-day-name">Mon</div>
+          <div class="cal-day-name">Tue</div>
+          <div class="cal-day-name">Wed</div>
+          <div class="cal-day-name">Thu</div>
+          <div class="cal-day-name">Fri</div>
+          <div class="cal-day-name">Sat</div>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+
+        <div class="cal-legend">
+          <div class="legend-item">
+            <div class="legend-dot" style="background:var(--gold);opacity:.3"></div>
+            <span>Today</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="background:var(--gold)"></div>
+            <span>Book(s) published</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="background:rgba(0,0,255,.2);border:1px solid var(--gold)"></div>
+            <span>Selected day</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Selected Day Panel -->
+      <div class="day-panel" id="day-panel">
+        <div class="day-panel-header">
+          <div>
+            <div class="day-panel-title" id="day-panel-title">Welcome to the Calendar</div>
+            <div class="day-panel-sub" id="day-panel-sub">Click any date above to see books published that day. Days with books have a colored border.</div>
+          </div>
+          <span id="day-book-count" style="color:var(--text-muted);font-size:.82rem"></span>
+        </div>
+        <div id="day-books-content">
+          <div class="no-day-books">
+            <span>📅</span>
+            <p>Choose a date from the calendar above to explore books published that day.<br>
+            <small style="color:var(--text-muted)">Search is optional - browse by publication date!</small></p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+  <script src="app.js"></script>
+  <script>
+    // Auth check — allow both logged-in users and public (show locked)
+    const calUser = DB.currentUser();
+
+    let currentYear  = new Date().getFullYear();
+    let currentMonth = new Date().getMonth(); // 0-indexed
+    let selectedDate = null;
+
+    const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+    // Populate year selector
+    const yearSel = document.getElementById('cal-year-sel');
+    for (let y = 2020; y <= 2030; y++) {
+      const opt = document.createElement('option');
+      opt.value = y; opt.textContent = y;
+      if (y === currentYear) opt.selected = true;
+      yearSel.appendChild(opt);
+    }
+
+    // Build book-by-date index
+    function buildDateIndex() {
+      const books = DB.books();
+      const idx = {};
+      books.forEach(b => {
+        const d = b.published; // "YYYY-MM-DD"
+        if (!idx[d]) idx[d] = [];
+        idx[d].push(b);
+      });
+      return idx;
+    }
+
+    function renderCalendar() {
+      const dateIdx = buildDateIndex();
+      const label = document.getElementById('cal-month-label');
+      label.textContent = monthNames[currentMonth] + ' ' + currentYear;
+      document.getElementById('cal-month-sel').value = currentMonth;
+      document.getElementById('cal-year-sel').value = currentYear;
+
+      const grid = document.getElementById('cal-grid');
+      grid.innerHTML = '';
+
+      const firstDay = new Date(currentYear, currentMonth, 1).getDay(); // 0=Sun
+      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+      const today = new Date();
+      const todayStr = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+
+      // Empty leading cells
+      for (let i = 0; i < firstDay; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'cal-cell empty';
+        grid.appendChild(cell);
+      }
+
+      // Day cells
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${currentYear}-${String(currentMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        const books = dateIdx[dateStr] || [];
+        const dayOfWeek = (firstDay + d - 1) % 7;
+        const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+        const isToday   = dateStr === todayStr;
+        const isSelected = dateStr === selectedDate;
+        const hasBooks  = books.length > 0;
+
+        const cell = document.createElement('div');
+        cell.className = [
+          'cal-cell',
+          isToday    ? 'today'     : '',
+          hasBooks   ? 'has-books' : '',
+          isSelected ? 'selected'  : ''
+        ].join(' ').trim();
+
+        cell.innerHTML = `
+          <div class="cell-num ${isWeekend ? 'weekend' : ''}">${d}</div>
+          <div class="cell-books">
+            ${books.slice(0,2).map(b => `<div class="cell-book-dot" title="${b.title}">📖 ${b.title.substring(0,20)}${b.title.length>20?'…':''}</div>`).join('')}
+            ${books.length > 2 ? `<div class="cell-book-dot" style="opacity:.6">+${books.length-2} others</div>` : ''}
+          </div>`;
+        cell.addEventListener('click', () => selectDay(dateStr, books));
+        grid.appendChild(cell);
+      }
+    }
+
+    function selectDay(dateStr, books) {
+      selectedDate = dateStr;
+      renderCalendar(); // re-render to show selection
+
+      const panel = document.getElementById('day-panel');
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dayNames = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+      const dayOfWeek = new Date(y, m-1, d).getDay();
+
+      document.getElementById('day-panel-title').textContent =
+        `${dayNames[dayOfWeek]} ${d} ${monthNames[m-1]} ${y}`;
+      document.getElementById('day-panel-sub').textContent =
+        books.length > 0
+          ? `${books.length} book${books.length>1?'s':''} published this day`
+          : 'No books published this day.';
+      document.getElementById('day-book-count').textContent = books.length > 0 ? `${books.length} book(s)` : '';
+
+      if (books.length === 0) {
+        document.getElementById('day-books-content').innerHTML = `
+          <div class="no-day-books">
+            <span>📭</span>
+            <p>No books were published on ${d} ${monthNames[m-1]} ${y}.<br>
+            <small style="color:var(--text-muted)">Try selecting another date or use the search above.</small></p>
+            <div style="margin-top:1rem">
+              <button onclick="goToToday()" class="btn btn-outline" style="margin-right:.5rem">📅 Today</button>
+              <a href="dashboard.html" class="btn btn-gold">📚 All Books</a>
+            </div>
+          </div>`;
+      } else {
+        const locked = !calUser || !calUser.tokenVerified;
+        document.getElementById('day-books-content').innerHTML =
+          `<div class="day-books-grid">${books.map(b => renderBookCard(b, locked)).join('')}</div>`;
+      }
+
+      panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function changeMonth(dir) {
+      currentMonth += dir;
+      if (currentMonth < 0)  { currentMonth = 11; currentYear--; }
+      if (currentMonth > 11) { currentMonth = 0;  currentYear++; }
+      selectedDate = null;
+      renderCalendar();
+    }
+
+    function goToToday() {
+      const now = new Date();
+      currentYear  = now.getFullYear();
+      currentMonth = now.getMonth();
+      selectedDate = null;
+      renderCalendar();
+    }
+
+    function jumpToMonth() {
+      currentMonth = parseInt(document.getElementById('cal-month-sel').value);
+      currentYear  = parseInt(document.getElementById('cal-year-sel').value);
+      selectedDate = null;
+      renderCalendar();
+    }
+
+    function openBook(id) {
+      if (!calUser || !calUser.tokenVerified) {
+        showToast('🔒 Sign in to read this book.', 'error');
+        setTimeout(() => window.location.href = 'login.html', 1200);
+        return;
+      }
+      window.location.href = `book-view.html?id=${id}`;
+    }
+
+    // Calendar search
+    function searchCalendar() {
+      const q = document.getElementById('cal-search').value.trim().toLowerCase();
+      const section = document.getElementById('search-results-section');
+      const grid    = document.getElementById('search-results-grid');
+
+      if (!q) { section.classList.add('hidden'); return; }
+
+      const books = DB.books().filter(b =>
+        b.title.toLowerCase().includes(q) ||
+        b.author.toLowerCase().includes(q) ||
+        b.genre.toLowerCase().includes(q) ||
+        b.published.includes(q)
+      );
+
+      section.classList.remove('hidden');
+      if (books.length === 0) {
+        grid.innerHTML = `<div class="no-day-books" style="grid-column:1/-1"><span>🔍</span><p>No books found for "<strong>${q}</strong>"</p></div>`;
+      } else {
+        const locked = !calUser || !calUser.tokenVerified;
+        grid.innerHTML = books.map(b => renderBookCard(b, locked)).join('');
+        // Highlight matching date on calendar
+        if (books[0]) {
+          const d = new Date(books[0].published);
+          currentYear  = d.getFullYear();
+          currentMonth = d.getMonth();
+          renderCalendar();
+        }
+      }
+    }
+
+    // Init
+    renderCalendar();
+    // Auto-select today's date to show books published today
+    const today = new Date();
+    const todayStr = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+    const dateIdx = buildDateIndex();
+    const todayBooks = dateIdx[todayStr] || [];
+    if (todayBooks.length > 0) {
+      selectDay(todayStr, todayBooks);
+    }
+  </script>
+</body>
+</html>

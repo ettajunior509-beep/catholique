@@ -1,0 +1,130 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>La voix de l'eglise</title>
+    <link rel="shortcut icon" href="./books.jpg" type="image/x-icon">
+  <link rel="stylesheet" href="style.css"/>
+      <!-- Font Awesome CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+</head>
+<body>
+  <nav class="navbar">
+    <a class="nav-logo" href="index.html">
+      <img src="./books.jpg" alt="Logo" style="width: 32px; height: 32px; object-fit: cover; border-radius: 6px;">
+      <span class="nav-logo-text">La voix de l'eglise</span>
+    </a>
+    <div class="nav-actions">
+      <a href="admin-login.html" class="btn btn-outline" style="border-color: var(--red-error); color: var(--red-error);">Already an admin? Login</a>
+    </div>
+  </nav>
+
+  <div class="auth-page" style="padding-top:90px">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <h1>Administration</h1>
+        <p>Space reserved for administrators</p>
+      </div>
+      <div class="auth-title">Create Admin Account</div>
+      <div class="auth-sub">Register to manage the library system.</div>
+
+      <div id="alert-box"></div>
+
+      <form id="admin-register-form" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="firstName">First Name</label>
+            <input class="form-control" type="text" id="firstName" placeholder="Admin First" required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="lastName">Last Name</label>
+            <input class="form-control" type="text" id="lastName" placeholder="Admin Last" required/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="email">Admin Email Address</label>
+          <input class="form-control" type="email" id="email" placeholder="admin@LA VOIX DE L'EGLISE.cm" required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <div class="input-icon-wrap">
+            <input class="form-control" type="password" id="password" placeholder="Min 8 chars, 1 number" required/>
+            <button type="button" class="input-toggle" id="toggle-pw" onclick="togglePassword('password','toggle-pw')">👁️</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="confirmPassword">Confirm Password</label>
+          <input class="form-control" type="password" id="confirmPassword" placeholder="Repeat password" required/>
+        </div>
+        <button type="submit" class="btn btn-full btn-lg" style="background:var(--red-error);color:#fff;margin-top:1rem" id="submit-btn">
+          <span id="btn-text">Create Admin Account &rarr;</span>
+          <span id="btn-spinner" class="spinner hidden"></span>
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        Already have an admin account? <a href="admin-login.html" style="color:var(--red-error)">Sign in here</a><br><br>
+        <a href="register.html">Back to client registration</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+  <script src="app.js"></script>
+  <script>
+    redirectIfLoggedIn();
+
+    function togglePassword(fieldId, btnId) {
+      const f = document.getElementById(fieldId);
+      const b = document.getElementById(btnId);
+      if (f.type === 'password') { f.type = 'text'; b.textContent = '🙈'; }
+      else { f.type = 'password'; b.textContent = '👁️'; }
+    }
+
+    function showAlert(msg, type = 'error') {
+      const box = document.getElementById('alert-box');
+      box.innerHTML = `<div class="alert alert-${type}"><span>${type === 'error' ? '❌' : '✅'}</span>${msg}</div>`;
+    }
+
+    document.getElementById('admin-register-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const firstName = document.getElementById('firstName').value.trim();
+      const lastName  = document.getElementById('lastName').value.trim();
+      const email     = document.getElementById('email').value.trim().toLowerCase();
+      const password  = document.getElementById('password').value;
+      const confirm   = document.getElementById('confirmPassword').value;
+
+      if (!firstName || !lastName) return showAlert('Please enter your full name.');
+      if (!email || !email.includes('@')) return showAlert('Please enter a valid email address.');
+      if (password.length < 8) return showAlert('Password must be at least 8 characters.');
+      if (!/\d/.test(password)) return showAlert('Password must include at least one number.');
+      if (password !== confirm) return showAlert('Passwords do not match.');
+
+      const users = DB.users();
+      if (users.find(u => u.email === email)) return showAlert('An account with this email already exists.');
+
+      // Show spinner
+      document.getElementById('btn-text').classList.add('hidden');
+      document.getElementById('btn-spinner').classList.remove('hidden');
+
+      setTimeout(() => {
+        const newAdmin = {
+          id: Date.now(),
+          fullName: `${firstName} ${lastName}`,
+          firstName, lastName, email,
+          password,
+          isAdmin: true,
+          joinDate: new Date().toISOString()
+        };
+        users.push(newAdmin);
+        DB.saveUsers(users);
+        DB.set('current_user', newAdmin);
+        showToast('Admin Account created! Redirecting...', 'success');
+        setTimeout(() => { window.location.href = 'admin.html'; }, 1200);
+      }, 1000);
+    });
+  </script>
+</body>
+</html>

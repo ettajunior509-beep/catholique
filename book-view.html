@@ -1,0 +1,331 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>La voix de l'eglise</title>
+  <meta name="description" content="Read your licensed book in the LA VOIX DE L'EGLISE DRM-protected viewer."/>
+    <link rel="shortcut icon" href="./books.jpg" type="image/x-icon">
+  <link rel="stylesheet" href="style.css"/>
+      <!-- Font Awesome CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <style>
+    /* Prevent text selection everywhere on this page */
+    * { user-select: none; -webkit-user-select: none; }
+
+    .viewer-page { padding: 80px 0 2rem; background: var(--navy); min-height: 100vh; }
+    .viewer-container { max-width: 900px; margin: 0 auto; padding: 0 1.5rem; }
+
+    .breadcrumb { display:flex; align-items:center; gap:0.5rem; font-size:0.82rem; color:var(--text-muted); margin-bottom:1.5rem; }
+    .breadcrumb a { color:var(--text-muted); text-decoration:none; }
+    .breadcrumb a:hover { color:var(--gold); }
+    .breadcrumb span { color:var(--text-muted); }
+
+    .book-meta-bar {
+      display:flex; align-items:flex-start; gap:1.5rem; background:var(--navy-card);
+      border:1px solid var(--navy-border); border-radius:var(--radius);
+      padding:1.5rem; margin-bottom:1.5rem;
+    }
+    .book-thumb { width:80px; min-width:80px; aspect-ratio:3/4; object-fit:cover;
+      border-radius:6px; pointer-events:none; -webkit-user-drag:none; }
+    .book-thumb-placeholder { width:80px; min-width:80px; aspect-ratio:3/4;
+      background:linear-gradient(135deg,#FFD700,#FFE55C); border-radius:6px;
+      display:flex; align-items:center; justify-content:center; font-size:2rem; }
+    .meta-info h2 { font-family:'Cinzel',serif; font-size:1.2rem; color:var(--text-primary); margin-bottom:0.3rem; }
+    .meta-info p  { color:var(--text-muted); font-size:0.85rem; }
+    .meta-tags { display:flex; gap:0.5rem; margin-top:0.75rem; flex-wrap:wrap; }
+    .meta-tag { padding:3px 10px; background:rgba(0,0,255,0.1); border:1px solid rgba(0,0,255,0.25);
+      border-radius:50px; font-size:0.72rem; color:var(--gold); }
+
+    /* ── DRM VIEWER ── */
+    .viewer-wrap {
+      position:relative; background:#FFD700; border-radius:var(--radius);
+      border:2px solid var(--navy-border); overflow:hidden; margin-bottom:1.5rem;
+    }
+    .viewer-img {
+      width:100%; max-height:78vh; object-fit:contain; display:block;
+      pointer-events:none; user-select:none; -webkit-user-drag:none;
+      -webkit-user-select:none;
+    }
+    .viewer-placeholder {
+      min-height:60vh; display:flex; flex-direction:column; align-items:center;
+      justify-content:center; gap:1rem; color:var(--text-muted);
+    }
+    .viewer-placeholder span { font-size:5rem; }
+    .viewer-placeholder p { font-size:0.9rem; text-align:center; max-width:320px; }
+
+    /* Diagonal watermark pattern */
+    .viewer-watermark-bg {
+      position:absolute; inset:0; z-index:5; pointer-events:none;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        transparent 0px, transparent 60px,
+        rgba(0,0,255,0.03) 60px, rgba(0,0,255,0.03) 62px
+      );
+    }
+
+    /* User watermark text */
+    .viewer-wm-text {
+      position:absolute; z-index:6; pointer-events:none;
+      font-size:0.82rem; font-weight:700; color:rgba(201,168,76,0.18);
+      font-family:'Cinzel',serif; letter-spacing:2px; white-space:nowrap;
+      transform:rotate(-25deg);
+    }
+
+    /* Focus-loss overlay */
+    .focus-overlay {
+      position:absolute; inset:0; z-index:50;
+      background:rgba(5,8,16,0.96); backdrop-filter:blur(24px);
+      display:none; flex-direction:column; align-items:center; justify-content:center;
+      gap:0.75rem; cursor:pointer;
+    }
+    .focus-overlay h3 { font-family:'Cinzel',serif; color:var(--gold); }
+    .focus-overlay p { color:var(--text-muted); font-size:0.85rem; }
+
+    /* DevTools warning */
+    .devtools-banner {
+      display:none; background:rgba(224,85,85,0.15); border:1px solid var(--red-error);
+      border-radius:8px; padding:0.85rem 1rem; text-align:center;
+      font-size:0.85rem; color:var(--red-error); margin-bottom:1rem;
+    }
+
+    /* Viewer controls bar */
+    .viewer-controls {
+      display:flex; align-items:center; justify-content:space-between;
+      background:var(--navy-card); border:1px solid var(--navy-border);
+      border-radius:10px; padding:0.85rem 1.25rem;
+    }
+    .page-indicator { font-size:0.85rem; color:var(--text-muted); }
+    .page-indicator strong { color:var(--gold); }
+    .ctrl-btns { display:flex; gap:0.5rem; }
+
+    /* Reading progress */
+    .progress-bar { height:3px; background:var(--navy-border); border-radius:2px; margin-bottom:1rem; }
+    .progress-fill { height:100%; background:linear-gradient(90deg,var(--gold),var(--gold-dark)); border-radius:2px; transition:width 0.4s; }
+
+    /* Bottom info card */
+    .info-card { background:var(--navy-card); border:1px solid var(--navy-border); border-radius:var(--radius); padding:1.5rem; }
+    .info-card h3 { font-family:'Cinzel',serif; color:var(--gold); margin-bottom:0.5rem; font-size:1rem; }
+    .info-card p  { color:var(--text-muted); font-size:0.85rem; line-height:1.7; }
+    .info-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:1rem; margin-top:1rem; }
+    .info-item label { font-size:0.7rem; text-transform:uppercase; letter-spacing:1px; color:var(--text-muted); display:block; }
+    .info-item span  { color:var(--text-primary); font-size:0.88rem; font-weight:500; }
+  </style>
+</head>
+<body oncontextmenu="return false">
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a class="nav-logo" href="dashboard.html">
+      <img src="./books.jpg" alt="Logo" style="width: 32px; height: 32px; object-fit: cover; border-radius: 6px;">
+      <span class="nav-logo-text">La voix de l'eglise</span>
+    </a>
+    <div class="nav-actions">
+      <a href="dashboard.html" class="btn btn-outline">← Back to Library</a>
+    </div>
+  </nav>
+
+  <div class="viewer-page">
+    <div class="viewer-container">
+
+      <!-- Breadcrumb -->
+      <div class="breadcrumb">
+        <a href="dashboard.html"><i class="fa-solid fa-address-book"></i>Library</a>
+        <span>›</span>
+        <span id="bc-title">Loading...</span>
+      </div>
+
+      <!-- DevTools Warning -->
+      <div class="devtools-banner" id="devtools-warning">
+        <i class="fa-solid fa-triangle-exclamation"></i> Developer tools detected. Content protection is active. Please close DevTools to continue reading.
+      </div>
+
+      <!-- DRM Notice -->
+      <div class="drm-notice">
+        <i class="fa-brands fa-cloudflare"></i> This content is protected by LA VOIX DE L'EGLISE DRM. No downloading, screenshotting, or sharing permitted.
+      </div>
+
+      <!-- Book Meta Bar -->
+      <div class="book-meta-bar">
+        <div id="meta-thumb-wrap"></div>
+        <div class="meta-info">
+          <h2 id="meta-title">Loading...</h2>
+          <p id="meta-author">—</p>
+          <p id="meta-desc" style="margin-top:0.4rem;line-height:1.6"></p>
+          <div class="meta-tags" id="meta-tags"></div>
+        </div>
+      </div>
+
+      <!-- Reading Progress -->
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+      <!-- BOOK VIEWER (DRM Protected) -->
+      <div class="viewer-wrap protected-content" id="viewer-wrap">
+        <div class="viewer-watermark-bg"></div>
+
+        <!-- Watermarks injected by DRM.js -->
+
+        <!-- Focus overlay -->
+        <div class="focus-overlay" id="focus-overlay" onclick="this.style.display='none'">
+          <div style="font-size:3.5rem">🔒</div>
+          <h3>Content Protected</h3>
+          <p>Click here to resume reading</p>
+        </div>
+
+        <!-- Book cover display -->
+        <div id="book-viewer-content"></div>
+
+        <!-- Bottom watermark label -->
+        <div class="watermark" id="bottom-watermark">LA VOIX DE L'EGLISE • PROTECTED COPY</div>
+      </div>
+
+      <!-- Viewer Controls -->
+      <div class="viewer-controls">
+        <div class="page-indicator">
+          Page <strong id="cur-page">1</strong> of <strong id="tot-pages">—</strong>
+        </div>
+        <div class="ctrl-btns">
+          <button class="btn btn-outline" id="prev-btn" onclick="changePage(-1)" disabled>◀ Prev</button>
+          <button class="btn btn-gold" id="next-btn" onclick="changePage(1)">Next ▶</button>
+        </div>
+      </div>
+
+      <!-- Book Info -->
+      <div class="info-card" style="margin-top:1.5rem">
+        <h3>📋 Book Details</h3>
+        <p id="info-desc">—</p>
+        <div class="info-grid">
+          <div class="info-item"><label>Published</label><span id="info-date">—</span></div>
+          <div class="info-item"><label>Genre</label><span id="info-genre">—</span></div>
+          <div class="info-item"><label>Pages</label><span id="info-pages">—</span></div>
+          <div class="info-item"><label>Price</label><span id="info-price">—</span></div>
+          <div class="info-item"><label>Protection</label><span style="color:var(--green-success)">✅ DRM Active</span></div>
+          <div class="info-item"><label>License</label><span style="color:var(--green-success)">✅ Verified</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+  <script src="app.js"></script>
+  <script src="drm.js"></script>
+  <script>
+    const user = requireToken();
+    if (!user) throw new Error('Not authenticated');
+
+    // Get book id from URL
+    const params = new URLSearchParams(window.location.search);
+    const bookId = parseInt(params.get('id'));
+    const book = BOOKS.find(b => b.id === bookId);
+
+    if (!book) {
+      showToast('Book not found.', 'error');
+      setTimeout(() => window.location.href = 'dashboard.html', 1500);
+    }
+
+    // User is already authenticated and token verified by requireToken()
+
+    // ── POPULATE META ──
+    document.title = `${book.title} — LA VOIX DE L'EGLISE`;
+    document.getElementById('bc-title').textContent = book.title;
+    document.getElementById('meta-title').textContent = book.title;
+    document.getElementById('meta-author').textContent = 'by ' + book.author;
+    document.getElementById('meta-desc').textContent = book.description;
+    document.getElementById('info-desc').textContent = book.description;
+    document.getElementById('info-date').textContent = formatDate(book.published);
+    document.getElementById('info-genre').textContent = book.genre;
+    document.getElementById('info-pages').textContent = book.pages + ' pages';
+    document.getElementById('info-price').textContent = 'FRANC CFA ' + book.price.toFixed(2);
+
+    // Tags
+    const tags = [book.genre, book.pages + ' pages', formatDate(book.published)];
+    document.getElementById('meta-tags').innerHTML = tags.map(t => `<span class="meta-tag">${t}</span>`).join('');
+
+    // Thumb
+    const thumbWrap = document.getElementById('meta-thumb-wrap');
+    if (book.cover) {
+      thumbWrap.innerHTML = `<img class="book-thumb" src="${book.cover}" alt="${book.title}" draggable="false" oncontextmenu="return false">`;
+    } else {
+      thumbWrap.innerHTML = `<div class="book-thumb-placeholder">📚</div>`;
+    }
+
+    // ── SIMULATED PAGES ──
+    const totalPages = Math.max(1, Math.ceil(book.pages / 40));
+    let currentPage = 1;
+    document.getElementById('tot-pages').textContent = totalPages;
+
+    function updateViewer() {
+      const content = document.getElementById('book-viewer-content');
+      const pct = Math.round((currentPage / totalPages) * 100);
+      document.getElementById('progress-fill').style.width = pct + '%';
+      document.getElementById('cur-page').textContent = currentPage;
+      document.getElementById('prev-btn').disabled = currentPage <= 1;
+      document.getElementById('next-btn').disabled = currentPage >= totalPages;
+
+      // Show cover on page 1, then descriptive pages
+      if (currentPage === 1 && book.cover) {
+        content.innerHTML = `<img class="viewer-img" src="${book.cover}" alt="Cover of ${book.title}" draggable="false" oncontextmenu="return false" ondragstart="return false"/>`;
+      } else {
+        // Simulated text page with reading content
+        const loremChunks = [
+          `The story begins in the ancient land of forgotten memories, where the wind carries secrets older than time itself. Our protagonist stands at the edge of the known world, peering into the abyss of the unknown.`,
+          `In those days, the great library of ${book.title.split(':')[0]} held scrolls written in languages no living tongue could speak. Yet the knowledge within burned with a light that no darkness could extinguish.`,
+          `${book.author} weaves a tale of extraordinary depth — each character breathing with the weight of real human experience, each scene painted with the precision of a master craftsman who has spent decades perfecting their art.`,
+          `The narrative unfolds across three distinct acts, each more gripping than the last. Readers who have followed the story from its humble origins will find themselves breathless as the climax approaches with thunderous inevitability.`,
+          `"No empire lasts forever," he said, gazing at the horizon. "But the stories we leave behind — those are eternal. Those are the only true immortality any of us can hope for in this brief and beautiful existence."`,
+          `Chapter ${currentPage}: The journey continues deeper into territory unmapped by any cartographer. The landscape shifts and breathes like a living thing, demanding attention and respect from all who dare traverse its breadth.`,
+          `The supporting cast of characters enriches every chapter, each individual fully realized and complex. From the wise elder who speaks only in riddles to the young apprentice burning with ambition — all have their place in this grand tapestry.`,
+          `As dawn breaks over the distant mountains, our characters face their most difficult choice yet. The decision made in these pages will echo through the remaining chapters with consequences no one could have foreseen.`,
+        ];
+        const chunk = loremChunks[(currentPage - 1) % loremChunks.length];
+        content.innerHTML = `
+          <div style="padding:3rem 4rem;min-height:55vh;background:linear-gradient(180deg,#FFD700,#FFE55C);color:#000000;font-family:'Inter',sans-serif;line-height:2;font-size:1.02rem;position:relative">
+            <div style="position:absolute;top:1.5rem;left:0;right:0;text-align:center;font-size:0.7rem;color:rgba(255,0,0,0.3);letter-spacing:2px;font-family:'Cinzel',serif">
+              ${book.title.toUpperCase()} — LA VOIX DE L'EGLISE DIGITAL LIBRARY
+            </div>
+            <div style="max-width:600px;margin:0 auto;padding-top:1rem">
+              <div style="font-family:'Cinzel',serif;color:rgba(255,0,0,0.6);font-size:0.8rem;margin-bottom:2rem;letter-spacing:1px">
+                CHAPTER ${currentPage} • PAGE ${currentPage * 40 - 39} – ${Math.min(currentPage * 40, book.pages)}
+              </div>
+              <p style="text-indent:2rem;margin-bottom:1.5rem">${chunk}</p>
+              <p style="text-indent:2rem;margin-bottom:1.5rem">The atmosphere of ${book.genre.toLowerCase()} fiction comes alive in this section, where the pacing quickens and the tension mounts with every carefully chosen word. ${book.author} demonstrates why they are considered one of the most important voices in contemporary literature.</p>
+              <p style="text-indent:2rem">Every sentence has been crafted with deliberate intention, building toward a revelation that, once seen, cannot be unseen. This is the hallmark of truly great writing — the ability to change the reader irrevocably.</p>
+            </div>
+            <div style="position:absolute;bottom:1.5rem;left:0;right:0;text-align:center;font-size:0.7rem;color:rgba(201,168,76,0.3);letter-spacing:2px">
+              — ${currentPage} —
+            </div>
+          </div>`;
+      }
+
+      // Re-inject watermarks after content change
+      DRM.addWatermark(document.getElementById('viewer-wrap'), user.fullName, user.email);
+    }
+
+    function changePage(dir) {
+      const next = currentPage + dir;
+      if (next < 1 || next > totalPages) return;
+      currentPage = next;
+      updateViewer();
+      document.getElementById('viewer-wrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // ── INIT DRM ──
+    const viewerWrap = document.getElementById('viewer-wrap');
+    DRM.init(viewerWrap, user);
+
+    // Bottom watermark with username
+    document.getElementById('bottom-watermark').textContent =
+      `LA VOIX DE L'EGLISE • ${user.email} • LICENSED`;
+
+    // Initial render
+    updateViewer();
+
+    // Keyboard page navigation
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') changePage(1);
+      if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   changePage(-1);
+    });
+  </script>
+</body>
+</html>

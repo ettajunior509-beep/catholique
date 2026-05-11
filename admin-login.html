@@ -1,0 +1,78 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>La voix de l'eglise</title>
+    <link rel="shortcut icon" href="./books.jpg" type="image/x-icon">
+  <link rel="stylesheet" href="style.css"/>
+      <!-- Font Awesome CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+</head>
+<body>
+  <nav class="navbar">
+    <a class="nav-logo" href="index.html">
+      <img src="./books.jpg" alt="Logo" style="width: 32px; height: 32px; object-fit: cover; border-radius: 6px;">
+      <span class="nav-logo-text">La voix de l'eglise</span>
+    </a>
+  </nav>
+
+  <div class="auth-page" style="padding-top:90px">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <h1>Administration</h1>
+        <p>Space reserved for administrators</p>
+      </div>
+      <div id="alert-box"></div>
+
+      <form id="admin-login-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="email">Admin Email</label>
+          <div class="input-icon-wrap">
+            <input class="form-control" type="email" id="email" required/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <div class="input-icon-wrap">
+            <input class="form-control" type="password" id="password" required/>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-full btn-lg" style="background:var(--red-error);color:#fff;margin-top:1rem" id="submit-btn">
+          <span id="btn-text">Admin Login</span>
+        </button>
+      </form>
+      <div class="auth-footer">
+        Don't have an admin account? <a href="admin-register.html" style="color:var(--red-error)">Register here</a><br><br>
+        <a href="login.html">Back to client login</a>
+      </div>
+    </div>
+  </div>
+  <div id="toast-container" class="toast-container"></div>
+  <script src="app.js"></script>
+  <script>
+    redirectIfLoggedIn();
+    
+    document.getElementById('admin-login-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim().toLowerCase();
+      const password = document.getElementById('password').value;
+      const users = DB.users();
+      
+      const user = users.find(u => u.email === email && u.password === password && u.isAdmin);
+      
+      if (!user) {
+        document.getElementById('alert-box').innerHTML = '<div class="alert alert-error"><span>❌</span> Incorrect admin credentials.</div>';
+        return;
+      }
+      
+      DB.set('current_user', user);
+      showToast('Welcome Administrator', 'success');
+      setTimeout(() => {
+        window.location.href = 'admin.html';
+      }, 1000);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,334 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>La voix de l'eglise</title>
+  <meta name="description" content="Choose your plan and pay via MTN Mobile Money, Orange Money, or Bank Transfer."/>
+    <link rel="shortcut icon" href="./books.jpg" type="image/x-icon">
+  <link rel="stylesheet" href="style.css"/>
+      <!-- Font Awesome CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+  <style>
+    .steps-bar{display:flex;gap:0;margin-bottom:2rem}
+    .step-pill{flex:1;text-align:center;padding:.5rem;font-size:.75rem;background:var(--navy);color:var(--text-muted);border:1px solid var(--navy-border)}
+    .step-pill:first-child{border-radius:8px 0 0 8px}
+    .step-pill:last-child{border-radius:0 8px 8px 0}
+    .step-pill.done{background:rgba(61,189,138,.1);color:var(--green-success);border-color:var(--green-success)}
+    .step-pill.active{background:rgba(0,0,255,.12);color:var(--gold);border-color:var(--gold);font-weight:700}
+
+    /* Payment method selector */
+    .method-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem}
+    .method-card{border:2px solid var(--navy-border);border-radius:12px;padding:1.25rem .75rem;cursor:pointer;transition:all .25s;text-align:center;background:var(--navy)}
+    .method-card:hover{border-color:var(--gold-dark);transform:translateY(-2px)}
+    .method-card.selected{border-color:var(--gold);background:rgba(0,0,255,.08)}
+    .method-icon{font-size:2.2rem;margin-bottom:.5rem}
+    .method-name{font-size:.8rem;font-weight:700;color:var(--text-primary)}
+    .method-sub{font-size:.68rem;color:var(--text-muted);margin-top:.2rem}
+
+    /* MTN colors */
+    .method-card.mtn.selected{border-color:#ffcc00;background:rgba(255,204,0,.06)}
+    .method-card.mtn.selected .method-name{color:#ffcc00}
+    /* Orange colors */
+    .method-card.orange.selected{border-color:#ff6600;background:rgba(255,102,0,.06)}
+    .method-card.orange.selected .method-name{color:#ff6600}
+    /* Bank colors */
+    .method-card.bank.selected{border-color:#3dbd8a;background:rgba(61,189,138,.06)}
+    .method-card.bank.selected .method-name{color:#3dbd8a}
+
+    /* Payment detail panels */
+    .payment-panel{display:none}
+    .payment-panel.active{display:block}
+
+    .mtn-badge{background:#ffcc00;color:#000;padding:4px 12px;border-radius:6px;font-size:.78rem;font-weight:700;display:inline-block;margin-bottom:1rem}
+    .orange-badge{background:#ff6600;color:#fff;padding:4px 12px;border-radius:6px;font-size:.78rem;font-weight:700;display:inline-block;margin-bottom:1rem}
+    .bank-badge{background:#3dbd8a;color:#fff;padding:4px 12px;border-radius:6px;font-size:.78rem;font-weight:700;display:inline-block;margin-bottom:1rem}
+
+    .phone-display{background:var(--navy);border:2px dashed var(--gold);border-radius:10px;padding:1rem;text-align:center;margin-bottom:1rem}
+    .phone-display .lbl{font-size:.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px}
+    .phone-display .num{font-size:1.6rem;font-weight:700;color:var(--gold);font-family:'Cinzel',serif;letter-spacing:3px}
+
+    .bank-details{background:var(--navy);border:1px solid var(--navy-border);border-radius:10px;padding:1.25rem}
+    .bank-row{display:flex;justify-content:space-between;align-items:center;padding:.5rem 0;border-bottom:1px solid var(--navy-border);font-size:.85rem}
+    .bank-row:last-child{border-bottom:none}
+    .bank-row .lbl{color:var(--text-muted)}
+    .bank-row .val{color:var(--text-primary);font-weight:600}
+    .copy-btn{background:none;border:1px solid var(--navy-border);color:var(--text-muted);border-radius:4px;padding:2px 8px;cursor:pointer;font-size:.7rem;transition:all .2s}
+    .copy-btn:hover{border-color:var(--gold);color:var(--gold)}
+
+    .order-summary{background:var(--navy);border:1px solid var(--navy-border);border-radius:10px;padding:1rem;margin-bottom:1.25rem}
+    .order-row{display:flex;justify-content:space-between;font-size:.85rem;margin-bottom:.4rem}
+    .order-row.total{border-top:1px solid var(--navy-border);margin-top:.6rem;padding-top:.6rem;font-weight:700;font-size:1rem;color:var(--gold)}
+
+    .steps-guide{counter-reset:step;list-style:none;margin:1rem 0}
+    .steps-guide li{display:flex;align-items:flex-start;gap:.75rem;margin-bottom:.85rem;font-size:.83rem;color:var(--text-muted);line-height:1.5}
+    .steps-guide li::before{content:counter(step);counter-increment:step;min-width:22px;height:22px;border-radius:50%;background:var(--gold);color:#000;font-weight:700;font-size:.72rem;display:flex;align-items:center;justify-content:center;margin-top:1px}
+    .secure-badge{display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--green-success);margin-top:.75rem}
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <a class="nav-logo" href="index.html">
+      <img src="./books.jpg" alt="Logo" style="width: 32px; height: 32px; object-fit: cover; border-radius: 6px;">
+      <span class="nav-logo-text">La voix de l'eglise</span>
+    </a>
+    <div class="nav-actions">
+      <a href="index.html" class="btn btn-outline" onclick="logout()">Sign Out</a>
+    </div>
+  </nav>
+
+  <div class="auth-page" style="padding-top:90px;align-items:flex-start;padding-bottom:2rem">
+    <div class="auth-card" style="max-width:540px;width:100%">
+      <div class="auth-logo">
+        <h1>💰 Secure Payment</h1>
+        <p>Unlock your full access to the library</p>
+      </div>
+
+      <div class="steps-bar">
+        <div class="step-pill done">Register</div>
+        <div class="step-pill active">Payment</div>
+        <div class="step-pill">Token</div>
+        <div class="step-pill">Library</div>
+      </div>
+
+      <div id="alert-box"></div>
+
+      <!-- Plan Selection -->
+      <div style="margin-bottom:1.5rem">
+        <div class="form-label" style="margin-bottom:.75rem">Choose Your Plan</div>
+        <div class="plan-selector">
+          <div class="plan-option" id="plan-monthly" onclick="selectPlan('monthly',5900)">
+            <div class="plan-price">5,900 FCFA</div>
+            <div class="plan-name">Monthly</div>
+            <div class="plan-feature">✓ Full Access</div>
+          </div>
+          <div class="plan-option selected" id="plan-annual" onclick="selectPlan('annual',47000)">
+            <div class="plan-price">47,000 FCFA</div>
+            <div class="plan-name">Annual</div>
+            <div class="plan-feature">Save 33%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order Summary -->
+      <div class="order-summary">
+        <div class="order-row"><span>Plan</span><span id="summary-plan">Annual Plan</span></div>
+        <div class="order-row"><span>Library Access</span><span>2,400+ Books</span></div>
+        <div class="order-row"><span>DRM Protection</span><span style="color:var(--green-success)">Included</span></div>
+        <div class="order-row total"><span>Total to Pay</span><span id="summary-total">47,000 FCFA</span></div>
+      </div>
+
+      <!-- Payment Method Selector -->
+      <div class="form-label" style="margin-bottom:.75rem">Payment Method</div>
+      <div class="method-grid">
+        <div class="method-card mtn selected" id="method-mtn" onclick="selectMethod('mtn')">
+          <div class="method-icon">📱</div>
+          <div class="method-name">MTN MoMo</div>
+          <div class="method-sub">Mobile Money</div>
+        </div>
+        <div class="method-card orange" id="method-orange" onclick="selectMethod('orange')">
+          <div class="method-icon">🟠</div>
+          <div class="method-name">Orange Money</div>
+          <div class="method-sub">Mobile Payment</div>
+        </div>
+        <div class="method-card bank" id="method-bank" onclick="selectMethod('bank')">
+          <div class="method-icon">🏦</div>
+          <div class="method-name">Transfer</div>
+          <div class="method-sub">Bank</div>
+        </div>
+      </div>
+
+      <!-- MTN Panel -->
+      <div class="payment-panel active" id="panel-mtn">
+        <div class="mtn-badge">📱 MTN Mobile Money</div>
+        <div class="phone-display">
+          <div class="lbl">MTN MoMo Number to Recharge</div>
+          <div class="num">6 50 00 00 00</div>
+          <div style="font-size:.75rem;color:var(--text-muted);margin-top:.4rem">Account name: LA VOIX DE L'EGLISE</div>
+        </div>
+        <ol class="steps-guide">
+          <li>Dial <strong style="color:#ffcc00">*126#</strong> on your MTN phone</li>
+          <li>Select <strong>Send Money</strong></li>
+          <li>Enter the number <strong style="color:#ffcc00">6 50 00 00 00</strong></li>
+          <li>Enter the amount: <strong id="mtn-amount">47,000 FCFA</strong></li>
+          <li>Confirm with your MTN PIN code</li>
+          <li>Note the <strong>transaction reference</strong> below</li>
+        </ol>
+        <div class="form-group">
+          <label class="form-label" for="mtn-ref">MTN Transaction Reference *</label>
+          <input class="form-control" type="text" id="mtn-ref" placeholder="Ex: TXN240501XXXXX" required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="mtn-phone">Your MTN Number *</label>
+          <input class="form-control" type="tel" id="mtn-phone" placeholder="6XX XXX XXX" required/>
+        </div>
+        <div class="secure-badge">🔒 Your MTN transaction is secure</div>
+        <button class="btn btn-gold btn-full btn-lg" style="margin-top:1rem;background:linear-gradient(135deg,#ffcc00,#cc9900);color:#000" onclick="submitPayment('MTN')">
+          <span id="mtn-btn-text">✅ Confirm MTN Payment</span>
+          <span id="mtn-spinner" class="spinner hidden" style="border-top-color:#000"></span>
+        </button>
+      </div>
+
+      <!-- Orange Panel -->
+      <div class="payment-panel" id="panel-orange">
+        <div class="orange-badge">🟠 Orange Money</div>
+        <div class="phone-display" style="border-color:#ff6600">
+          <div class="lbl">Orange Money Number to Recharge</div>
+          <div class="num" style="color:#ff6600">6 90 00 00 00</div>
+          <div style="font-size:.75rem;color:var(--text-muted);margin-top:.4rem">Account name: LA VOIX DE L'EGLISE</div>
+        </div>
+        <ol class="steps-guide">
+          <li>Dial <strong style="color:#ff6600">#150*50#</strong> on your Orange phone</li>
+          <li>Select <strong>Send Money</strong></li>
+          <li>Enter the number <strong style="color:#ff6600">6 90 00 00 00</strong></li>
+          <li>Enter the amount: <strong id="orange-amount">47,000 FCFA</strong></li>
+          <li>Confirm with your Orange PIN code</li>
+          <li>Note the <strong>transaction reference</strong> below</li>
+        </ol>
+        <div class="form-group">
+          <label class="form-label" for="orange-ref">Orange Transaction Reference *</label>
+          <input class="form-control" type="text" id="orange-ref" placeholder="Ex: OM240501XXXXX" required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="orange-phone">Your Orange Number *</label>
+          <input class="form-control" type="tel" id="orange-phone" placeholder="6XX XXX XXX" required/>
+        </div>
+        <div class="secure-badge" style="color:#ff6600">🔒 Your Orange transaction is secure</div>
+        <button class="btn btn-full btn-lg" style="margin-top:1rem;background:linear-gradient(135deg,#ff6600,#cc4400);color:#fff;border:none;padding:.85rem 2rem;border-radius:10px;font-weight:700;cursor:pointer;font-size:1rem" onclick="submitPayment('Orange')">
+          <span id="orange-btn-text">✅ Confirm Orange Payment</span>
+          <span id="orange-spinner" class="spinner hidden" style="border-top-color:#fff"></span>
+        </button>
+      </div>
+
+      <!-- Bank Transfer Panel -->
+      <div class="payment-panel" id="panel-bank">
+        <div class="bank-badge">🏦 Bank Transfer</div>
+        <div class="bank-details">
+          <div class="bank-row">
+            <span class="lbl">Bank</span>
+            <span class="val">Afriland First Bank</span>
+          </div>
+          <div class="bank-row">
+            <span class="lbl">Account Holder</span>
+            <span class="val">LA VOIX DE L'EGLISE SARL</span>
+          </div>
+          <div class="bank-row">
+            <span class="lbl">Account Number</span>
+            <div style="display:flex;align-items:center;gap:.5rem">
+              <span class="val" id="account-num">10005-00001-12345678901-23</span>
+              <button class="copy-btn" onclick="copyText('10005-00001-12345678901-23')">📋 Copy</button>
+            </div>
+          </div>
+          <div class="bank-row">
+            <span class="lbl">Branch Code</span>
+            <span class="val">Yaoundé Centre</span>
+          </div>
+          <div class="bank-row">
+            <span class="lbl">Reference</span>
+            <span class="val" id="bank-ref-display">LA VOIX DE L'EGLISE-<span id="bank-user-id">—</span></span>
+          </div>
+        </div>
+        <div style="margin:.75rem 0;padding:.75rem;background:rgba(0,0,255,.08);border-radius:8px;font-size:.78rem;color:var(--text-muted)">
+          ⚠️ You must include the <strong style="color:var(--gold)">reference</strong> in your transfer. Your account will be activated within <strong style="color:var(--gold)">24-48 business hours</strong>.
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="bank-proof">Reference / Transfer No. *</label>
+          <input class="form-control" type="text" id="bank-proof" placeholder="Your transfer reference"/>
+        </div>
+        <div class="secure-badge">🔒 Secure bank transfer</div>
+        <button class="btn btn-gold btn-full btn-lg" style="margin-top:1rem" onclick="submitPayment('Bank Transfer')">
+          <span id="bank-btn-text">✅ Confirm Transfer</span>
+          <span id="bank-spinner" class="spinner hidden"></span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+  <script src="app.js"></script>
+  <script>
+    const user = requireAuth();
+    if (user && user.paymentDone) window.location.href = 'token.html';
+
+    let selectedPlan  = 'annual';
+    let selectedPrice = 47000;
+    let selectedMethod = 'MTN';
+
+    // Set bank reference
+    if (user) document.getElementById('bank-user-id').textContent = user.id;
+
+    function selectPlan(plan, price) {
+      selectedPlan  = plan;
+      selectedPrice = price;
+      document.querySelectorAll('.plan-option').forEach(p => p.classList.remove('selected'));
+      document.getElementById('plan-' + (plan === 'monthly' ? 'monthly' : 'annual')).classList.add('selected');
+      document.getElementById('summary-plan').textContent = plan === 'monthly' ? 'Monthly Plan' : 'Annual Plan';
+      document.getElementById('summary-total').textContent = price.toLocaleString('en-US') + ' FCFA';
+      document.getElementById('mtn-amount').textContent    = price.toLocaleString('en-US') + ' FCFA';
+      document.getElementById('orange-amount').textContent = price.toLocaleString('en-US') + ' FCFA';
+    }
+
+    function selectMethod(method) {
+      selectedMethod = method === 'mtn' ? 'MTN' : method === 'orange' ? 'Orange' : 'Bank Transfer';
+      document.querySelectorAll('.method-card').forEach(c => c.classList.remove('selected'));
+      document.getElementById('method-' + method).classList.add('selected');
+      document.querySelectorAll('.payment-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('panel-' + method).classList.add('active');
+    }
+
+    function copyText(text) {
+      navigator.clipboard?.writeText(text).then(() => showToast('Copied!', 'success'));
+    }
+
+    function showAlert(msg) {
+      document.getElementById('alert-box').innerHTML = `<div class="alert alert-error">❌ ${msg}</div>`;
+    }
+
+    function submitPayment(method) {
+      let ref = '';
+      let spinner = '', btnText = '';
+
+      if (method === 'MTN') {
+        ref = document.getElementById('mtn-ref').value.trim();
+        const phone = document.getElementById('mtn-phone').value.trim();
+        if (!ref) return showAlert('Please enter the MTN transaction reference.');
+        if (!phone) return showAlert('Please enter your MTN number.');
+        spinner = 'mtn-spinner'; btnText = 'mtn-btn-text';
+      } else if (method === 'Orange') {
+        ref = document.getElementById('orange-ref').value.trim();
+        const phone = document.getElementById('orange-phone').value.trim();
+        if (!ref) return showAlert('Please enter the Orange transaction reference.');
+        if (!phone) return showAlert('Please enter your Orange number.');
+        spinner = 'orange-spinner'; btnText = 'orange-btn-text';
+      } else {
+        ref = document.getElementById('bank-proof').value.trim();
+        if (!ref) return showAlert('Please enter your transfer reference.');
+        spinner = 'bank-spinner'; btnText = 'bank-btn-text';
+      }
+
+      document.getElementById(btnText).classList.add('hidden');
+      document.getElementById(spinner).classList.remove('hidden');
+
+      setTimeout(() => {
+        const token = generateToken();
+        const users = DB.users();
+        const idx = users.findIndex(u => u.id === user.id);
+        if (idx >= 0) {
+          users[idx].paymentDone    = true;
+          users[idx].plan           = selectedPlan;
+          users[idx].paymentMethod  = method;
+          users[idx].paymentRef     = ref;
+          users[idx].token          = token;
+          users[idx].purchasedBooks = DB.books().map(b => b.id);
+          DB.saveUsers(users);
+          DB.set('current_user', users[idx]);
+        }
+        showToast('✅ Payment confirmed! Your token is ready.', 'success');
+        setTimeout(() => window.location.href = 'token.html', 1200);
+      }, 2000);
+    }
+  </script>
+</body>
+</html>

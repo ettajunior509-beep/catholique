@@ -1,0 +1,198 @@
+﻿<!DOCTYPE html>
+<!-- Dashboard updated: FCFA currency + Calendar link -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>La voix de l'eglise</title>
+  <meta name="description" content="Browse and read your purchased books in your LA VOIX DE L'EGLISE personal library dashboard."/>
+    <link rel="shortcut icon" href="./books.jpg" type="image/x-icon">
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <style>
+    .dash-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:2rem; flex-wrap:wrap; gap:1rem; }
+    .dash-header h1 { font-family:'Cinzel',serif; font-size:1.6rem; color:var(--text-primary); }
+    .stats-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:1rem; margin-bottom:2rem; }
+    .stat-card { background:var(--navy-card); border:1px solid var(--navy-border); border-radius:var(--radius); padding:1.25rem; }
+    .stat-card-num { font-family:'Cinzel',serif; font-size:2rem; color:var(--gold); font-weight:700; }
+    .stat-card-lbl { font-size:0.78rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; }
+    .search-bar { display:flex; gap:0.75rem; margin-bottom:1.5rem; }
+    .search-input { flex:1; padding:0.7rem 1rem 0.7rem 2.5rem; background:var(--navy-card); border:1.5px solid var(--navy-border); border-radius:8px; color:var(--text-primary); font-family:'Inter',sans-serif; font-size:0.9rem; outline:none; }
+    .search-input:focus { border-color:var(--gold); }
+    .search-wrap { flex:1; position:relative; }
+    .search-icon { position:absolute; left:0.85rem; top:50%; transform:translateY(-50%); color:var(--text-muted); }
+    .no-books { text-align:center; padding:4rem; color:var(--text-muted); }
+    .no-books span { font-size:4rem; display:block; margin-bottom:1rem; }
+  </style>
+</head>
+<body>
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a class="nav-logo" href="dashboard.html">
+      <img src="./books.jpg" alt="Logo" style="width: 32px; height: 32px; object-fit: cover; border-radius: 6px;">
+      <span class="nav-logo-text">La voix de l'eglise</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="dashboard.html" class="active">Library</a></li>
+      <li><a href="dashboard.html#profile">Profile</a></li>
+    </ul>
+    <div class="nav-actions">
+      <span id="nav-username" style="color:var(--text-muted);font-size:0.85rem"></span>
+      <a href="index.html" class="btn btn-outline" onclick="logout()">Sign Out</a>
+    </div>
+  </nav>
+
+  <!-- SIDEBAR -->
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Library</div>
+        <a href="#all" class="sidebar-link active" onclick="filterDash(this,'all')"><i class="fa-solid fa-address-book"></i>All Books</a>
+        <a href="#" class="sidebar-link" onclick="filterDash(this,'Fantasy')"><i class="fa-brands fa-galactic-senate"></i>Fantasy</a>
+        <a href="#" class="sidebar-link" onclick="filterDash(this,'Science')"><i class="fa-solid fa-biohazard"></i>Science</a>
+        <a href="#" class="sidebar-link" onclick="filterDash(this,'History')"><i class="fa-regular fa-address-book"></i>History</a>
+        <a href="#" class="sidebar-link" onclick="filterDash(this,'Romance')"><i class="fa-solid fa-heart-circle-check"></i>Romance</a>
+        <a href="#" class="sidebar-link" onclick="filterDash(this,'Business')"><i class="fa-solid fa-floppy-disk"></i>Business</a>
+        <a href="#" class="sidebar-link" onclick="filterDash(this,'Sci-Fi')"><i class="fa-solid fa-earth-oceania"></i>Sci-Fi</a>
+        <a href="#" class="sidebar-link" onclick="filterDash(this,'Mystery')"><i class="fa-solid fa-plane-circle-check"></i>Mystery</a>
+      </div>
+      <div class="sidebar-section" style="margin-top:1rem">
+        <div class="sidebar-label"><i class="fa-solid fa-users"></i>Account</div>
+        <a href="#profile" class="sidebar-link" onclick="showProfile()"><i class="fa-solid fa-circle-user"></i>My Profile</a>
+        <a href="#" class="sidebar-link" onclick="showTokenModal()"><i class="fa-brands fa-ethereum"></i>My Token</a>
+        <a href="calendar.html" class="sidebar-link"><i class="fa-solid fa-calendar-check"></i>Calendar</a>
+        <a href="index.html" class="sidebar-link" style="color:var(--red-error)" onclick="logout()"><i class="fa-solid fa-arrow-rotate-left"></i>Sign Out</a>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main-content">
+      <!-- Profile Banner -->
+      <div class="profile-banner" id="profile-banner">
+        <div class="avatar" id="user-avatar">?</div>
+        <div class="profile-info">
+          <h2 id="user-fullname">Loading...</h2>
+          <p id="user-email">—</p>
+          <div class="membership-badge"><span id="user-plan">Premium</span> Member</div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-card-num" id="stat-books">0</div>
+          <div class="stat-card-lbl">Unlocked Books</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-num">2,400+</div>
+          <div class="stat-card-lbl">Total Library</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-num" id="stat-plan">—</div>
+          <div class="stat-card-lbl">Subscription</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-num"><img src="./protection.jpg" style="width: 32px; height: 32px; object-fit: contain;"></div>
+          <div class="stat-card-lbl">DRM Active</div>
+        </div>
+        <div class="stat-card" style="cursor:pointer" onclick="window.location.href='calendar.html'">
+          <div class="stat-card-num"><img src="./calendar.jpg" style="width: 32px; height: 32px; object-fit: contain;"></div>
+          <div class="stat-card-lbl">Calendar</div>
+        </div>
+      </div>
+
+      <!-- Books -->
+      <div class="dash-header">
+        <h1>My Books</h1>
+        <div class="search-bar">
+          <div class="search-wrap">
+            <span class="search-icon"><i class="fa-solid fa-magnifying-glass-minus"></i></span>
+            <input class="search-input" type="text" id="search-input" placeholder="Search by title or author..." oninput="searchBooks()"/>
+          </div>
+        </div>
+      </div>
+
+      <div class="drm-notice">
+      All content is DRM-protected. Downloading, screenshotting, and sharing are strictly prohibited.
+      </div>
+
+      <div class="genres" id="genre-filter-dash" style="justify-content:flex-start"></div>
+      <div class="books-grid" id="dash-books-grid"></div>
+    </main>
+  </div>
+
+  <!-- Token Modal -->
+  <div id="token-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <h3>Your Access Token</h3>
+      <p>This is your personal 5-digit token. Keep it secret.</p>
+      <div class="token-display">
+        <p>Your Token</p>
+        <div class="token-code" id="modal-token">—</div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-gold btn-full" onclick="document.getElementById('token-modal').classList.add('hidden')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+  <script src="app.js"></script>
+  <script>
+    const user = requireToken();
+    if (!user) throw new Error('Not authenticated');
+
+    let currentFilter = 'all';
+    let searchTerm = '';
+
+    // Fill profile
+    document.getElementById('nav-username').textContent = '👋 ' + user.fullName.split(' ')[0];
+    document.getElementById('user-fullname').textContent = user.fullName;
+    document.getElementById('user-email').textContent = user.email;
+    document.getElementById('user-avatar').textContent = user.fullName.charAt(0).toUpperCase();
+    document.getElementById('user-plan').textContent = user.plan === 'annual' ? 'Annual' : 'Monthly';
+    document.getElementById('stat-books').textContent = BOOKS.length;
+    document.getElementById('stat-plan').textContent = user.plan === 'annual' ? 'Annual' : 'Monthly';
+    document.getElementById('modal-token').textContent = user.token;
+
+    function filterDash(el, genre) {
+      document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+      el.classList.add('active');
+      currentFilter = genre;
+      renderDashBooks();
+    }
+
+    function searchBooks() {
+      searchTerm = document.getElementById('search-input').value.toLowerCase();
+      renderDashBooks();
+    }
+
+    function renderDashBooks() {
+      const grid = document.getElementById('dash-books-grid');
+      let books = BOOKS;
+      if (currentFilter !== 'all') books = books.filter(b => b.genre === currentFilter);
+      if (searchTerm) books = books.filter(b =>
+        b.title.toLowerCase().includes(searchTerm) ||
+        b.author.toLowerCase().includes(searchTerm)
+      );
+      if (books.length === 0) {
+        grid.innerHTML = `<div class="no-books" style="grid-column:1/-1"><span>📭</span><p>No books found matching your search.</p></div>`;
+        return;
+      }
+      const unlocked = user.tokenVerified;
+      grid.innerHTML = books.map(b => renderBookCard(b, !unlocked)).join('');
+    }
+
+    function openBook(id) {
+      window.location.href = `book-view.html?id=${id}`;
+    }
+
+    function showProfile() {}
+    function showTokenModal() {
+      document.getElementById('token-modal').classList.remove('hidden');
+    }
+
+    renderDashBooks();
+  </script>
+</body>
+</html>

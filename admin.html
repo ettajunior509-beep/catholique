@@ -1,0 +1,634 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>La voix de l'eglise</title>
+    <link rel="shortcut icon" href="./books.jpg" type="image/x-icon">
+      <!-- Font Awesome CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    .admin-layout{display:flex;min-height:100vh;padding-top:70px}
+    .admin-sidebar{width:240px;position:fixed;top:70px;left:0;bottom:0;background:var(--navy-card);border-right:1px solid var(--navy-border);padding:1.5rem 0;overflow-y:auto}
+    .admin-main{margin-left:240px;flex:1;padding:2rem;background:var(--navy)}
+
+    .admin-stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;margin-bottom:2rem}
+    .admin-stat{background:var(--navy-card);border:1px solid var(--navy-border);border-radius:var(--radius);padding:1.25rem}
+    .admin-stat-num{font-family:'Cinzel',serif;font-size:2rem;color:var(--gold);font-weight:700}
+    .admin-stat-lbl{font-size:.76rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px}
+
+    /* Table */
+    .admin-table-wrap{background:var(--navy-card);border:1px solid var(--navy-border);border-radius:var(--radius);overflow:hidden;margin-bottom:2rem}
+    .table-header{display:flex;justify-content:space-between;align-items:center;padding:1.25rem 1.5rem;border-bottom:1px solid var(--navy-border)}
+    .table-header h3{font-family:'Cinzel',serif;font-size:1rem;color:var(--gold)}
+    table{width:100%;border-collapse:collapse}
+    th{background:rgba(0,0,255,.08);color:var(--text-muted);font-size:.72rem;text-transform:uppercase;letter-spacing:1px;padding:.75rem 1rem;text-align:left;border-bottom:1px solid var(--navy-border)}
+    td{padding:.85rem 1rem;font-size:.85rem;color:var(--text-primary);border-bottom:1px solid rgba(30,42,66,.5)}
+    tr:last-child td{border-bottom:none}
+    tr:hover td{background:rgba(0,0,255,.04)}
+    .td-muted{color:var(--text-muted)}
+    .action-btns{display:flex;gap:.4rem}
+    .btn-edit{background:rgba(0,0,255,.15);border:1px solid var(--gold);color:var(--gold);border-radius:6px;padding:4px 10px;font-size:.75rem;cursor:pointer;transition:all .2s}
+    .btn-edit:hover{background:rgba(0,0,255,.3)}
+    .btn-del{background:rgba(224,85,85,.1);border:1px solid var(--red-error);color:var(--red-error);border-radius:6px;padding:4px 10px;font-size:.75rem;cursor:pointer;transition:all .2s}
+    .btn-del:hover{background:rgba(224,85,85,.2)}
+
+    /* Modal / Drawer */
+    .book-modal-overlay{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.75);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:1rem}
+    .book-modal{background:var(--navy-card);border:1px solid var(--navy-border);border-radius:20px;padding:2rem;width:100%;max-width:560px;max-height:90vh;overflow-y:auto}
+    .book-modal h3{font-family:'Cinzel',serif;color:var(--gold);margin-bottom:1.5rem;font-size:1.2rem}
+    .modal-actions{display:flex;gap:.75rem;margin-top:1.5rem}
+
+    /* Tabs */
+    .admin-tabs{display:flex;gap:0;margin-bottom:1.5rem;border-bottom:2px solid var(--navy-border)}
+    .admin-tab{padding:.75rem 1.5rem;font-size:.88rem;font-weight:600;color:var(--text-muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .2s}
+    .admin-tab:hover{color:var(--gold)}
+    .admin-tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+
+    .tab-content{display:none}
+    .tab-content.active{display:block}
+
+    .payment-badge{padding:3px 8px;border-radius:4px;font-size:.7rem;font-weight:700}
+    .pay-mtn{background:rgba(0,0,255,.15);color:#0000FF;border:1px solid rgba(0,0,255,.3)}
+    .pay-orange{background:rgba(0,0,255,.15);color:#0000FF;border:1px solid rgba(0,0,255,.3)}
+    .pay-bank{background:rgba(61,189,138,.15);color:var(--green-success);border:1px solid rgba(61,189,138,.3)}
+    .pay-admin{background:rgba(0,0,255,.15);color:var(--gold);border:1px solid rgba(0,0,255,.3)}
+
+    .search-bar-admin{display:flex;gap:.75rem;align-items:center}
+    .search-input-sm{padding:.55rem 1rem .55rem 2.2rem;background:var(--navy);border:1.5px solid var(--navy-border);border-radius:8px;color:var(--text-primary);font-size:.85rem;outline:none;width:220px}
+    .search-input-sm:focus{border-color:var(--gold)}
+    .search-wrap-sm{position:relative}
+    .search-icon-sm{position:absolute;left:.7rem;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:.85rem}
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <a class="nav-logo" href="admin.html">
+      <img src="./books.jpg" alt="Logo" style="width: 32px; height: 32px; object-fit: cover; border-radius: 6px;">
+      <span class="nav-logo-text">la voix de l'eglise<span style="font-size:.7rem;color:var(--red-error);vertical-align:middle">ADMIN</span></span>
+    </a>
+    <div class="nav-actions">
+      <span style="color:var(--text-muted);font-size:.85rem" id="admin-name"></span>
+      <a href="index.html" class="btn btn-outline" onclick="logout()">Logout</a>
+    </div>
+  </nav>
+
+  <div class="admin-layout">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Administration</div>
+        <a class="sidebar-link active" href="#" onclick="switchTab('books')"><i class="fa-solid fa-address-book"></i>Book Management</a>
+        <a class="sidebar-link" href="#" onclick="switchTab('users')"><i class="fa-solid fa-users"></i>Users</a>
+        <a class="sidebar-link" href="#" onclick="switchTab('payments')"><i class="fa-solid fa-franc-sign"></i>Payments</a>
+        <a class="sidebar-link" href="#" onclick="switchTab('stats')"><i class="fa-solid fa-square-poll-horizontal"></i>Statistics</a>
+      </div>
+      <div class="sidebar-section" style="margin-top:1rem">
+        <div class="sidebar-label">Quick Links</div>
+        <a class="sidebar-link" href="dashboard.html" target="_blank"><i class="fa-brands fa-bimobject"></i>View Library</a>
+        <a class="sidebar-link" href="calendar.html" target="_blank"><i class="fa-solid fa-calendar-check"></i>Calendar</a>
+        <a class="sidebar-link" href="index.html" target="_blank"><i class="fa-solid fa-earth-africa"></i>Public Site</a>
+        <a class="sidebar-link" href="index.html" style="color:var(--red-error)" onclick="logout()"><i class="fa-solid fa-arrow-rotate-left"></i>Logout</a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+      <div id="tab-books" class="tab-content active">
+
+        <!-- Stats Row -->
+        <div class="admin-stat-grid" id="stats-row">
+          <div class="admin-stat"><div class="admin-stat-num" id="st-books">0</div><div class="admin-stat-lbl">Books</div></div>
+          <div class="admin-stat"><div class="admin-stat-num" id="st-users">0</div><div class="admin-stat-lbl">Users</div></div>
+          <div class="admin-stat"><div class="admin-stat-num" id="st-paid">0</div><div class="admin-stat-lbl">Active Subscribers</div></div>
+          <div class="admin-stat"><div class="admin-stat-num" id="st-revenue">—</div><div class="admin-stat-lbl">Estimated Revenue</div></div>
+        </div>
+
+        <!-- Books Table -->
+        <div class="admin-table-wrap">
+          <div class="table-header">
+            <h3><i class="fa-solid fa-address-book"></i>Book Catalog</h3>
+            <div class="search-bar-admin">
+              <div class="search-wrap-sm">
+                <span class="search-icon-sm"><i class="fa-solid fa-magnifying-glass-minus"></i></span>
+                <input class="search-input-sm" type="text" id="book-search" placeholder="Search..." oninput="renderBooksTable()"/>
+              </div>
+              <button class="btn btn-gold" onclick="openBookModal()"><i class="fa-solid fa-plus"></i> Add a Book</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto">
+            <table id="books-table">
+              <thead>
+                <tr>
+                  <th>#</th><th>Title</th><th>Author</th><th>Genre</th>
+                  <th>Price (FCFA)</th><th>Published</th><th>Pages</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="books-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- USERS TAB -->
+      <div id="tab-users" class="tab-content">
+        <div class="admin-table-wrap">
+          <div class="table-header">
+            <h3><i class="fa-solid fa-users"></i>Registered Users</h3>
+            <div class="search-wrap-sm">
+              <span class="search-icon-sm"><i class="fa-solid fa-magnifying-glass-minus"></i></span>
+              <input class="search-input-sm" type="text" id="user-search" placeholder="Search..." oninput="renderUsersTable()"/>
+            </div>
+          </div>
+          <div style="overflow-x:auto">
+            <table>
+              <thead>
+                <tr><th>#</th><th>Full Name</th><th>Email</th><th>Phone</th><th>Plan</th><th>Payment</th><th>Devices</th><th>Token Verified</th><th>Join Date</th></tr>
+              </thead>
+              <tbody id="users-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAYMENTS TAB -->
+      <div id="tab-payments" class="tab-content">
+        <div class="admin-table-wrap">
+          <div class="table-header"><h3><i class="fa-solid fa-franc-sign"></i>Payment History</h3></div>
+          <div style="overflow-x:auto">
+            <table>
+              <thead>
+                <tr><th>#</th><th>Client</th><th>Method</th><th>Reference</th><th>Plan</th><th>Amount</th><th>Status</th></tr>
+              </thead>
+              <tbody id="payments-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- STATS TAB -->
+      <div id="tab-stats" class="tab-content">
+        <div class="admin-stat-grid">
+          <div class="admin-stat"><div class="admin-stat-num" id="st2-books">0</div><div class="admin-stat-lbl">Total Books</div></div>
+          <div class="admin-stat"><div class="admin-stat-num" id="st2-users">0</div><div class="admin-stat-lbl">Total Registered</div></div>
+          <div class="admin-stat"><div class="admin-stat-num" id="st2-paid">0</div><div class="admin-stat-lbl">Paid Subscribers</div></div>
+          <div class="admin-stat"><div class="admin-stat-num" id="st2-mtn">0</div><div class="admin-stat-lbl">MTN Payments</div></div>
+          <div class="admin-stat"><div class="admin-stat-num" id="st2-orange">0</div><div class="admin-stat-lbl">Orange Payments</div></div>
+          <div class="admin-stat"><div class="admin-stat-num" id="st2-bank">0</div><div class="admin-stat-lbl">Bank Transfers</div></div>
+        </div>
+
+        <!-- Device Category Stats -->
+        <div class="table-header" style="padding:1rem 0 0.5rem;border:none">
+          <h3 style="font-family:'Cinzel',serif;font-size:1rem;color:var(--gold);"><i class="fa-solid fa-mobile-screen-button"></i> Device Usage Breakdown</h3>
+        </div>
+        <div class="admin-stat-grid" style="margin-bottom:1.5rem">
+          <div class="admin-stat" style="border-left:4px solid #22a86e">
+            <div class="admin-stat-num" id="st2-smartphone" style="color:#22a86e">0</div>
+            <div class="admin-stat-lbl">📱 Smartphone Users</div>
+          </div>
+          <div class="admin-stat" style="border-left:4px solid #0000cc">
+            <div class="admin-stat-num" id="st2-tablet" style="color:#0000cc">0</div>
+            <div class="admin-stat-lbl">📲 Tablet Users</div>
+          </div>
+          <div class="admin-stat" style="border-left:4px solid #c47c00">
+            <div class="admin-stat-num" id="st2-laptop" style="color:#c47c00">0</div>
+            <div class="admin-stat-lbl">💻 Laptop Users</div>
+          </div>
+          <div class="admin-stat" style="border-left:4px solid #9000cc">
+            <div class="admin-stat-num" id="st2-desktop" style="color:#9000cc">0</div>
+            <div class="admin-stat-lbl">🖥️ Desktop Users</div>
+          </div>
+        </div>
+
+        <!-- Device Distribution Table -->
+        <div class="admin-table-wrap" style="margin-bottom:2rem">
+          <div class="table-header"><h3><i class="fa-solid fa-layer-group"></i> Clients by Device Category</h3></div>
+          <div style="overflow-x:auto">
+            <table id="device-table">
+              <thead><tr><th>Device Category</th><th>Clients</th><th>% of Users</th></tr></thead>
+              <tbody id="device-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="admin-table-wrap">
+          <div class="table-header"><h3><i class="fa-solid fa-square-poll-horizontal"></i>Books by Genre</h3></div>
+          <div style="overflow-x:auto">
+            <table><thead><tr><th>Genre</th><th>Number of Books</th><th>Average Price</th></tr></thead>
+            <tbody id="genre-tbody"></tbody></table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Book Add/Edit Modal -->
+  <div id="book-modal" class="book-modal-overlay hidden">
+    <div class="book-modal">
+      <h3 id="modal-title"><i class="fa-solid fa-plus"></i>Add a New Book</h3>
+      <input type="hidden" id="edit-book-id"/>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Title *</label>
+          <input class="form-control" type="text" id="bk-title" placeholder="Book title"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Author *</label>
+          <input class="form-control" type="text" id="bk-author" placeholder="Author name"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Genre *</label>
+          <select class="form-control" id="bk-genre">
+            <option value="">-- Select --</option>
+            <option value="Fantasy">Fantasy</option>
+            <option value="Science">Science</option>
+            <option value="History">History</option>
+            <option value="Romance">Romance</option>
+            <option value="Business">Business</option>
+            <option value="Sci-Fi">Sci-Fi</option>
+            <option value="Psychology">Psychology</option>
+            <option value="Mystery">Mystery</option>
+            <option value="Personal Development">Personal Development</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Price (FCFA) *</label>
+          <input class="form-control" type="number" id="bk-price" placeholder="Ex: 7500" min="0"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Publication Date *</label>
+          <input class="form-control" type="date" id="bk-date"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Number of Pages</label>
+          <input class="form-control" type="number" id="bk-pages" placeholder="Ex: 350" min="1"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Cover Image</label>
+        <input class="form-control" type="file" id="bk-cover" accept="image/*" onchange="handleCoverUpload(event)" />
+        <img id="cover-preview" class="cover-preview hidden" src="" alt="Cover preview" />
+        <div class="modal-note">Upload a cover image so clients can see the book art on the catalog.</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description File</label>
+        <input class="form-control" type="file" id="bk-desc-file" accept=".txt,.md,.pdf" onchange="handleDescriptionUpload(event)" />
+        <div class="modal-note">Choose a .txt, .md or .pdf file to import the book description automatically.</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea class="form-control" id="bk-desc" rows="4" placeholder="Book summary..." style="resize:vertical"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Badge</label>
+        <select class="form-control" id="bk-badge">
+          <option value="">None</option>
+          <option value="new"><i class="fa-solid fa-box"></i>New</option>
+          <option value="popular"><i class="fa-solid fa-fire"></i>Popular</option>
+        </select>
+      </div>
+      <div id="modal-alert"></div>
+      <div class="modal-actions">
+        <button class="btn btn-gold" onclick="saveBook()" style="flex:1"><i class="fa-solid fa-cloud-arrow-up"></i>Save</button>
+        <button class="btn btn-outline" onclick="closeBookModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirm Modal -->
+  <div id="delete-modal" class="book-modal-overlay hidden">
+    <div class="book-modal" style="max-width:380px">
+      <h3><i class="fa-solid fa-bucket"></i>Delete this Book?</h3>
+      <p style="color:var(--text-muted);font-size:.88rem;margin:1rem 0">This action is irreversible. The book will be permanently deleted from the catalog.</p>
+      <div class="modal-actions">
+        <button class="btn btn-danger" onclick="confirmDelete()" style="flex:1">🗑️ Delete</button>
+        <button class="btn btn-outline" onclick="document.getElementById('delete-modal').classList.add('hidden')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+  <script src="app.js"></script>
+  <script>
+    const admin = requireAdmin();
+    if (!admin) throw new Error('Not admin');
+    document.getElementById('admin-name').textContent = admin.fullName;
+
+    let deleteTargetId = null;
+    let currentTab = 'books';
+    let bookCoverData = null;
+    let bookDescriptionFileName = null;
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      if (tab === 'stats') renderStats();
+      if (tab === 'users') renderUsersTable();
+      if (tab === 'payments') renderPaymentsTable();
+    }
+
+    // ── STATS ──
+    function updateStats() {
+      const books = DB.books();
+      const users = DB.users().filter(u => !u.isAdmin);
+      const paid  = users.filter(u => u.paymentDone);
+      const revenue = paid.reduce((sum, u) => sum + ((u.plan === 'annual' || u.plan === 'annuel') ? 47000 : 5900), 0);
+      document.getElementById('st-books').textContent   = books.length;
+      document.getElementById('st-users').textContent   = users.length;
+      document.getElementById('st-paid').textContent    = paid.length;
+      document.getElementById('st-revenue').textContent = revenue.toLocaleString('en-US') + ' F';
+    }
+
+    function renderStats() {
+      const books = DB.books();
+      const users = DB.users().filter(u => !u.isAdmin);
+      const paid  = users.filter(u => u.paymentDone);
+      document.getElementById('st2-books').textContent  = books.length;
+      document.getElementById('st2-users').textContent  = users.length;
+      document.getElementById('st2-paid').textContent   = paid.length;
+      document.getElementById('st2-mtn').textContent    = paid.filter(u => u.paymentMethod === 'MTN').length;
+      document.getElementById('st2-orange').textContent = paid.filter(u => u.paymentMethod === 'Orange').length;
+      document.getElementById('st2-bank').textContent   = paid.filter(u => u.paymentMethod === 'Bank Transfer' || u.paymentMethod === 'Virement Bancaire').length;
+
+      // Device breakdown
+      const deviceList = [
+        { key: 'smartphone', icon: '📱', label: 'Smartphone', cls: 'smartphone' },
+        { key: 'tablet',     icon: '📲', label: 'Tablet',     cls: 'tablet'     },
+        { key: 'laptop',     icon: '💻', label: 'Laptop',     cls: 'laptop'     },
+        { key: 'desktop',    icon: '🖥️', label: 'Desktop',    cls: 'desktop'    }
+      ];
+      const total = users.length || 1;
+      deviceList.forEach(d => {
+        const count = users.filter(u => Array.isArray(u.devices) && u.devices.includes(d.key)).length;
+        const el = document.getElementById('st2-' + d.key);
+        if (el) el.textContent = count;
+      });
+      const dtbody = document.getElementById('device-tbody');
+      if (dtbody) {
+        dtbody.innerHTML = deviceList.map(d => {
+          const count = users.filter(u => Array.isArray(u.devices) && u.devices.includes(d.key)).length;
+          const pct   = users.length ? ((count / users.length) * 100).toFixed(1) : '0.0';
+          return `<tr>
+            <td><span class="device-badge ${d.cls}" style="font-size:.82rem">${d.icon} ${d.label}</span></td>
+            <td style="font-weight:700">${count}</td>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px">
+                <div style="flex:1;height:8px;background:var(--navy-border);border-radius:4px;overflow:hidden">
+                  <div style="height:100%;width:${pct}%;background:var(--gold);border-radius:4px;transition:width .4s"></div>
+                </div>
+                <span style="font-size:.78rem;color:var(--text-muted)">${pct}%</span>
+              </div>
+            </td>
+          </tr>`;
+        }).join('');
+      }
+
+      // Genre breakdown
+      const genres = {};
+      books.forEach(b => {
+        if (!genres[b.genre]) genres[b.genre] = { count:0, total:0 };
+        genres[b.genre].count++;
+        genres[b.genre].total += b.price;
+      });
+      const tbody = document.getElementById('genre-tbody');
+      tbody.innerHTML = Object.entries(genres).map(([g, d]) =>
+        `<tr><td>${g}</td><td>${d.count}</td><td>${Math.round(d.total/d.count).toLocaleString('en-US')} FCFA</td></tr>`
+      ).join('');
+    }
+
+    // ── BOOKS TABLE ──
+    function renderBooksTable() {
+      const q = document.getElementById('book-search').value.toLowerCase();
+      const books = DB.books().filter(b =>
+        !q || b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q) || b.genre.toLowerCase().includes(q)
+      );
+      const tbody = document.getElementById('books-tbody');
+      tbody.innerHTML = books.map((b, i) => `
+        <tr>
+          <td class="td-muted">${i+1}</td>
+          <td style="max-width:200px"><strong>${b.title}</strong></td>
+          <td class="td-muted">${b.author}</td>
+          <td><span class="genre-tag" style="font-size:.7rem">${b.genre}</span></td>
+          <td style="color:var(--gold);font-weight:700">${b.price.toLocaleString('en-US')}</td>
+          <td class="td-muted">${formatDateShort(b.published)}</td>
+          <td class="td-muted">${b.pages}</td>
+          <td>
+            <div class="action-btns">
+              <button class="btn-edit" onclick="editBook(${b.id})"><i class="fa-solid fa-pen-ruler"></i>Edit</button>
+              <button class="btn-del" onclick="deleteBook(${b.id})"><i class="fa-solid fa-bucket"></i></button>
+            </div>
+          </td>
+        </tr>`).join('');
+      updateStats();
+    }
+
+    function renderUsersTable() {
+      const q = document.getElementById('user-search')?.value.toLowerCase() || '';
+      const users = DB.users().filter(u => !u.isAdmin && (!q || u.fullName.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)));
+      const tbody = document.getElementById('users-tbody');
+      const payClass = { MTN:'pay-mtn', Orange:'pay-orange', 'Bank Transfer':'pay-bank', 'Virement Bancaire':'pay-bank' };
+
+      const deviceMeta = {
+        smartphone: { icon: '📱', label: 'Smartphone', cls: 'smartphone' },
+        tablet:     { icon: '📲', label: 'Tablet',     cls: 'tablet'     },
+        laptop:     { icon: '💻', label: 'Laptop',     cls: 'laptop'     },
+        desktop:    { icon: '🖥️', label: 'Desktop',    cls: 'desktop'    }
+      };
+
+      function renderDevices(devices) {
+        if (!devices || devices.length === 0)
+          return '<span class="no-devices">—</span>';
+        return `<div class="device-badges">${
+          devices.map(d => {
+            const m = deviceMeta[d];
+            return m ? `<span class="device-badge ${m.cls}">${m.icon} ${m.label}</span>` : '';
+          }).join('')
+        }</div>`;
+      }
+
+      tbody.innerHTML = users.map((u, i) => `
+        <tr>
+          <td class="td-muted">${i+1}</td>
+          <td><strong>${u.fullName}</strong></td>
+          <td class="td-muted">${u.email}</td>
+          <td class="td-muted">${u.phone || '—'}</td>
+          <td>${u.plan ? `<span class="membership-badge" style="font-size:.7rem">${u.plan}</span>` : '<span class="td-muted">—</span>'}</td>
+          <td>${u.paymentMethod ? `<span class="payment-badge ${payClass[u.paymentMethod]||'pay-admin'}">${(u.paymentMethod === 'Bank Transfer' || u.paymentMethod === 'Virement Bancaire') ? 'Bank Transfer' : u.paymentMethod}</span>` : '<span class="td-muted">Unpaid</span>'}</td>
+          <td>${renderDevices(u.devices)}</td>
+          <td>${u.tokenVerified ? '<span style="color:var(--green-success)">Yes</span>' : '<span style="color:var(--red-error)">❌ No</span>'}</td>
+          <td class="td-muted">${u.joinDate ? new Date(u.joinDate).toLocaleDateString('en-US') : '—'}</td>
+        </tr>`).join('');
+    }
+
+    // ── PAYMENTS TABLE ──
+    function renderPaymentsTable() {
+      const users = DB.users().filter(u => !u.isAdmin && u.paymentDone);
+      const payClass = { MTN:'pay-mtn', Orange:'pay-orange', 'Bank Transfer':'pay-bank', 'Virement Bancaire':'pay-bank' };
+      const tbody = document.getElementById('payments-tbody');
+      tbody.innerHTML = users.map((u, i) => `
+        <tr>
+          <td class="td-muted">${i+1}</td>
+          <td><strong>${u.fullName}</strong><br><span class="td-muted" style="font-size:.75rem">${u.email}</span></td>
+          <td><span class="payment-badge ${payClass[u.paymentMethod]||'pay-admin'}">${(u.paymentMethod === 'Bank Transfer' || u.paymentMethod === 'Virement Bancaire') ? 'Bank Transfer' : (u.paymentMethod||'—')}</span></td>
+          <td class="td-muted" style="font-size:.8rem">${u.paymentRef||'—'}</td>
+          <td>${u.plan||'—'}</td>
+          <td style="color:var(--gold);font-weight:700">${(u.plan==='annual' || u.plan==='annuel')?'47,000':'5,900'} FCFA</td>
+          <td><span style="color:var(--green-success);font-size:.8rem">Confirmed</span></td>
+        </tr>`).join('');
+    }
+
+    // ── ADD/EDIT BOOK ──
+    function openBookModal(book = null) {
+      document.getElementById('edit-book-id').value = book ? book.id : '';
+      document.getElementById('modal-title').textContent = book ? ' Edit Book' : '➕ Add a New Book';
+      document.getElementById('bk-title').value  = book?.title || '';
+      document.getElementById('bk-author').value = book?.author || '';
+      document.getElementById('bk-genre').value  = book?.genre || '';
+      document.getElementById('bk-price').value  = book?.price || '';
+      document.getElementById('bk-date').value   = book?.published || '';
+      document.getElementById('bk-pages').value  = book?.pages || '';
+      document.getElementById('bk-desc').value   = book?.description || '';
+      document.getElementById('bk-badge').value  = book?.badge || '';
+      document.getElementById('bk-cover').value = '';
+      document.getElementById('bk-desc-file').value = '';
+      bookCoverData = book?.cover || null;
+      bookDescriptionFileName = null;
+      if (bookCoverData) {
+        const preview = document.getElementById('cover-preview');
+        preview.src = bookCoverData;
+        preview.classList.remove('hidden');
+      } else {
+        document.getElementById('cover-preview').src = '';
+        document.getElementById('cover-preview').classList.add('hidden');
+      }
+      document.getElementById('modal-alert').innerHTML = '';
+      document.getElementById('book-modal').classList.remove('hidden');
+    }
+
+    function handleCoverUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        bookCoverData = reader.result;
+        const preview = document.getElementById('cover-preview');
+        preview.src = bookCoverData;
+        preview.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleDescriptionUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const allowed = ['text/plain', 'text/markdown', 'application/pdf'];
+      if (!file.type.startsWith('text/') && file.type !== 'application/pdf') {
+        document.getElementById('modal-alert').innerHTML = `<div class="alert alert-error">❌ Please upload a .txt, .md or .pdf file.</div>`;
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (file.type !== 'application/pdf') {
+          document.getElementById('bk-desc').value = reader.result || '';
+        }
+        bookDescriptionFileName = file.name;
+        showToast(`✅ File uploaded: ${file.name}`, 'success');
+      };
+      reader.readAsText(file);
+    }
+
+
+    function editBook(id) {
+      const book = DB.books().find(b => b.id === id);
+      if (book) openBookModal(book);
+    }
+
+    function closeBookModal() {
+      document.getElementById('book-modal').classList.add('hidden');
+    }
+
+    function saveBook() {
+      const id     = document.getElementById('edit-book-id').value;
+      const title  = document.getElementById('bk-title').value.trim();
+      const author = document.getElementById('bk-author').value.trim();
+      const genre  = document.getElementById('bk-genre').value;
+      const price  = parseInt(document.getElementById('bk-price').value);
+      const date   = document.getElementById('bk-date').value;
+      const pages  = parseInt(document.getElementById('bk-pages').value) || 200;
+      const desc   = document.getElementById('bk-desc').value.trim();
+      const badge  = document.getElementById('bk-badge').value || null;
+
+      if (!title || !author || !genre || !price || !date) {
+        document.getElementById('modal-alert').innerHTML = `<div class="alert alert-error">❌ Please fill in all required fields.</div>`;
+        return;
+      }
+
+      let books = DB.books();
+      if (id) {
+        const idx = books.findIndex(b => b.id == id);
+        if (idx >= 0) {
+          books[idx] = {
+            ...books[idx],
+            title,
+            author,
+            genre,
+            price,
+            published: date,
+            pages,
+            description: desc,
+            badge,
+            cover: bookCoverData || books[idx].cover || null
+          };
+          showToast('✅ Book edited successfully!', 'success');
+        }
+      } else {
+        const newId = Math.max(0, ...books.map(b => b.id)) + 1;
+        books.push({
+          id: newId,
+          title,
+          author,
+          genre,
+          price,
+          published: date,
+          pages,
+          description: desc,
+          badge,
+          cover: bookCoverData || null,
+          preview: null
+        });
+        showToast('✅ Book added successfully!', 'success');
+      }
+      DB.saveBooks(books);
+      BOOKS = DB.books();
+      closeBookModal();
+      renderBooksTable();
+    }
+
+    function deleteBook(id) {
+      deleteTargetId = id;
+      document.getElementById('delete-modal').classList.remove('hidden');
+    }
+
+    function confirmDelete() {
+      let books = DB.books().filter(b => b.id !== deleteTargetId);
+      DB.saveBooks(books);
+      BOOKS = DB.books();
+      document.getElementById('delete-modal').classList.add('hidden');
+      showToast('🗑️ Book deleted.', 'info');
+      renderBooksTable();
+    }
+
+    // Init
+    renderBooksTable();
+  </script>
+</body>
+</html>

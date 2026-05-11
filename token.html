@@ -1,0 +1,149 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>La voix de l'eglise</title>
+  <meta name="description" content="Enter your 5-digit access token to unlock your full library."/>
+    <link rel="shortcut icon" href="./books.jpg" type="image/x-icon">
+  <link rel="stylesheet" href="style.css"/>
+      <!-- Font Awesome CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+  <style>
+    .steps-bar { display: flex; gap: 0; margin-bottom: 2rem; }
+    .step-pill { flex:1; text-align:center; padding:0.5rem; font-size:0.75rem; background:var(--navy); color:var(--text-muted); border:1px solid var(--navy-border); }
+    .step-pill:first-child { border-radius:8px 0 0 8px; }
+    .step-pill:last-child  { border-radius:0 8px 8px 0; }
+    .step-pill.done   { background:rgba(61,189,138,0.1); color:var(--green-success); border-color:var(--green-success); }
+    .step-pill.active { background:rgba(0,0,255,0.12); color:var(--gold); border-color:var(--gold); font-weight:700; }
+    .pulse { animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(0,0,255,0.4)} 50%{box-shadow:0 0 0 12px rgba(0,0,255,0)} }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <a class="nav-logo" href="index.html">
+      <img src="./books.jpg" alt="Logo" style="width: 32px; height: 32px; object-fit: cover; border-radius: 6px;">
+      <span class="nav-logo-text">La voix de l'eglise</span>
+    </a>
+    <div class="nav-actions">
+      <a href="login.html" class="btn btn-outline" onclick="logout()">Sign Out</a>
+    </div>
+  </nav>
+
+  <div class="auth-page" style="padding-top:90px">
+    <div class="auth-card" style="max-width:480px">
+      <div class="auth-logo">
+        <h1>Access Token</h1>
+        <p>Your personal library key</p>
+      </div>
+
+      <div class="steps-bar">
+        <div class="step-pill done">Register</div>
+        <div class="step-pill done">Payment</div>
+        <div class="step-pill active">Token</div>
+        <div class="step-pill">Library</div>
+      </div>
+
+      <!-- Token Display Card -->
+      <div id="token-display-section">
+        <div class="token-display pulse">
+          <p>Your 5-Digit Access Token</p>
+          <div class="token-code" id="displayed-token">——</div>
+        </div>
+        <p class="token-note">Keep this token private. It is tied to your account and used every time you log in.</p>
+      </div>
+
+      <div class="auth-divider" style="margin:1.5rem 0"><span>Enter your token below</span></div>
+
+      <div id="alert-box"></div>
+
+      <form id="token-form" novalidate>
+        <div class="form-label" style="text-align:center;margin-bottom:1rem">Enter Your 5-Digit Token</div>
+        <div class="token-boxes">
+          <input class="token-box" type="text" maxlength="1" id="t0" inputmode="numeric" pattern="[0-9]"/>
+          <input class="token-box" type="text" maxlength="1" id="t1" inputmode="numeric" pattern="[0-9]"/>
+          <input class="token-box" type="text" maxlength="1" id="t2" inputmode="numeric" pattern="[0-9]"/>
+          <input class="token-box" type="text" maxlength="1" id="t3" inputmode="numeric" pattern="[0-9]"/>
+          <input class="token-box" type="text" maxlength="1" id="t4" inputmode="numeric" pattern="[0-9]"/>
+        </div>
+        <button type="submit" class="btn btn-gold btn-full btn-lg" style="margin-top:0.5rem" id="verify-btn">
+          <span id="btn-text">Unlock My Library</span>
+          <span id="btn-spinner" class="spinner hidden"></span>
+        </button>
+      </form>
+
+      <div style="margin-top:1.5rem;padding:0.85rem;background:rgba(0,0,255,0.06);border-radius:8px;font-size:0.8rem;color:var(--text-muted)">
+        <strong style="color:var(--gold)">Lost your token?</strong> Contact support at
+        <a href="mailto:support@LA VOIX DE L'EGLISE.com" style="color:var(--gold)">support@LA VOIX DE L'EGLISE.com</a>
+        with your registered email.
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+  <script src="app.js"></script>
+  <script>
+    const user = requireAuth();
+    if (user && user.tokenVerified) window.location.href = 'dashboard.html';
+    if (user && !user.paymentDone) window.location.href = 'payment.html';
+
+    // Show generated token
+    if (user && user.token) {
+      document.getElementById('displayed-token').textContent = user.token;
+    }
+
+    // Token input auto-advance
+    const boxes = document.querySelectorAll('.token-box');
+    boxes.forEach((box, i) => {
+      box.addEventListener('input', function() {
+        this.value = this.value.replace(/\D/g,'');
+        if (this.value && i < boxes.length - 1) boxes[i+1].focus();
+        if (this.value) this.classList.add('filled');
+        else this.classList.remove('filled');
+      });
+      box.addEventListener('keydown', function(e) {
+        if (e.key === 'Backspace' && !this.value && i > 0) boxes[i-1].focus();
+      });
+    });
+
+    function showAlert(msg, type='error') {
+      document.getElementById('alert-box').innerHTML =
+        `<div class="alert alert-${type}"><span>${type==='error'?'❌':'✅'}</span>${msg}</div>`;
+    }
+
+    document.getElementById('token-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const entered = Array.from(boxes).map(b => b.value).join('');
+      if (entered.length < 5) return showAlert('Please enter all 5 digits of your token.');
+
+      document.getElementById('btn-text').classList.add('hidden');
+      document.getElementById('btn-spinner').classList.remove('hidden');
+
+      setTimeout(() => {
+        const currentUser = DB.currentUser();
+        if (entered === currentUser.token) {
+          const users = DB.users();
+          const idx = users.findIndex(u => u.id === currentUser.id);
+          if (idx >= 0) {
+            users[idx].tokenVerified = true;
+            DB.saveUsers(users);
+            DB.set('current_user', users[idx]);
+          }
+          showAlert('Token verified! Opening your library...', 'success');
+          showToast('🎉 Welcome to your library!', 'success');
+          setTimeout(() => { window.location.href = 'dashboard.html'; }, 1200);
+        } else {
+          document.getElementById('btn-text').classList.remove('hidden');
+          document.getElementById('btn-spinner').classList.add('hidden');
+          boxes.forEach(b => { b.value=''; b.classList.remove('filled'); b.style.borderColor='var(--red-error)'; });
+          boxes[0].focus();
+          setTimeout(() => boxes.forEach(b => b.style.borderColor=''), 1500);
+          showAlert('Incorrect token. Please check and try again.');
+        }
+      }, 900);
+    });
+  </script>
+</body>
+</html>

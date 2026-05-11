@@ -1,0 +1,125 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>La voix de l'eglise</title>
+  <meta name="description" content="Sign in to your LA VOIX DE L'EGLISE account and continue reading your premium books."/>
+    <link rel="shortcut icon" href="./books.jpg" type="image/x-icon">
+  <link rel="stylesheet" href="style.css"/>
+      <!-- Font Awesome CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+</head>
+<body>
+  <nav class="navbar">
+    <a class="nav-logo" href="index.html">
+      <img src="./books.jpg" alt="Logo" style="width: 32px; height: 32px; object-fit: cover; border-radius: 6px;">
+      <span class="nav-logo-text">La voix de l'eglise</span>
+    </a>
+    <div class="nav-actions">
+      <a href="register.html" class="btn btn-gold">Create Account</a>
+    </div>
+  </nav>
+
+  <div class="auth-page" style="padding-top:90px">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <img src="./books.jpg" alt="Logo" style="width: 48px; height: 48px; object-fit: cover; border-radius: 8px;">
+        <h1 style="margin-top: 10px;">La voix de l'eglise</h1>
+        <p>Welcome back, Reader</p>
+      </div>
+      <div class="auth-title">Sign In to Your Library</div>
+      <div class="auth-sub">Enter your credentials to access your books.</div>
+
+      <div id="alert-box"></div>
+
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address</label>
+          <div class="input-icon-wrap">
+            <input class="form-control" type="email" id="email" placeholder="your@email.com" required/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <div class="input-icon-wrap">
+            <input class="form-control" type="password" id="password" placeholder="Your password" required/>
+            <button type="button" class="input-toggle" onclick="togglePw()">👁️</button>
+          </div>
+        </div>
+        <div style="text-align:right;margin-bottom:1.25rem">
+          <a href="#" style="font-size:0.82rem;color:var(--gold);text-decoration:none">Forgot password?</a>
+        </div>
+        <button type="submit" class="btn btn-gold btn-full btn-lg" id="submit-btn">
+          <span id="btn-text">Sign In →</span>
+          <span id="btn-spinner" class="spinner hidden"></span>
+        </button>
+      </form>
+
+      <div class="auth-divider"><span>or</span></div>
+      <div class="auth-footer">
+        Don't have an account? <a href="register.html">Register here</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+  <script src="app.js"></script>
+  <script>
+    redirectIfLoggedIn();
+
+    function togglePw() {
+      const f = document.getElementById('password');
+      f.type = f.type === 'password' ? 'text' : 'password';
+    }
+
+    function showAlert(msg, type = 'error') {
+      document.getElementById('alert-box').innerHTML =
+        `<div class="alert alert-${type}"><span>${type === 'error' ? '❌' : '✅'}</span>${msg}</div>`;
+    }
+
+    document.getElementById('login-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const email    = document.getElementById('email').value.trim().toLowerCase();
+      const password = document.getElementById('password').value;
+
+      if (!email) return showAlert('Please enter your email.');
+      if (!password) return showAlert('Please enter your password.');
+
+      document.getElementById('btn-text').classList.add('hidden');
+      document.getElementById('btn-spinner').classList.remove('hidden');
+
+      setTimeout(() => {
+        const users = DB.users();
+        const user = users.find(u => u.email === email && u.password === password);
+
+        if (!user) {
+          document.getElementById('btn-text').classList.remove('hidden');
+          document.getElementById('btn-spinner').classList.add('hidden');
+          return showAlert('Invalid email or password. Please try again.');
+        }
+
+        if (user.isAdmin) {
+          document.getElementById('btn-text').classList.remove('hidden');
+          document.getElementById('btn-spinner').classList.add('hidden');
+          return showAlert('Admin users must login via the <a href="admin-login.html" style="color:var(--red-error)">Admin Portal</a>.');
+        }
+
+        DB.set('current_user', user);
+        showToast('Welcome back, ' + user.fullName.split(' ')[0] + '!', 'success');
+
+        setTimeout(() => {
+          if (!user.paymentDone) {
+            window.location.href = 'payment.html';
+          } else if (!user.tokenVerified) {
+            window.location.href = 'token.html';
+          } else {
+            window.location.href = 'dashboard.html';
+          }
+        }, 900);
+      }, 800);
+    });
+  </script>
+</body>
+</html>
